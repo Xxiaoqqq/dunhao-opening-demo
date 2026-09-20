@@ -1,0 +1,12 @@
+{
+  "name": "QuickCal",
+  "short_name": "QuickCal",
+  "description": "用彩色任务卡片快速安排今天。",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f5f5f7",
+  "theme_color": "#f5f5f7",
+  "icons": [
+    { "src": "./apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
+  ]
+}
