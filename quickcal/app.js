@@ -2,6 +2,9 @@
   "use strict";
 
   const STORAGE_KEY = "quickcal.web.v1";
+  const CALENDAR_BRIDGE_KEY = "quickcal.calendarBridge.v1";
+  const SHORTCUT_NAME = "QuickCal 加入日历";
+  const SHORTCUT_INSTALL_URL = "./QuickCal-Calendar.shortcut";
   const DURATIONS = [30, 45, 60, 90, 120];
   const CUSTOM_COLORS = ["#ff453a", "#ff2d55", "#5e5ce6", "#30b0c7", "#a2845e", "#ffd60a"];
   const ICONS = {
@@ -290,6 +293,56 @@
     return task;
   }
 
+  function calendarBridgeEnabled() {
+    return localStorage.getItem(CALENDAR_BRIDGE_KEY) === "enabled";
+  }
+
+  function taskDateRange(task) {
+    const start = fromDateKey(task.date);
+    if (!task.allDay) start.setHours(Math.floor(task.startMinutes / 60), task.startMinutes % 60, 0, 0);
+    const end = new Date(start);
+    if (task.allDay) end.setDate(end.getDate() + 1);
+    else end.setMinutes(end.getMinutes() + task.duration);
+    return { start, end };
+  }
+
+  function shortcutURLForTask(task) {
+    const { start, end } = taskDateRange(task);
+    const payload = JSON.stringify({
+      title: task.title,
+      start: start.toISOString(),
+      end: end.toISOString(),
+      allDay: task.allDay
+    });
+    return `shortcuts://run-shortcut?name=${encodeURIComponent(SHORTCUT_NAME)}&input=text&text=${encodeURIComponent(payload)}`;
+  }
+
+  function sendTaskToCalendar(task) {
+    if (!calendarBridgeEnabled()) {
+      openCalendarSetup();
+      return false;
+    }
+    window.location.href = shortcutURLForTask(task);
+    return true;
+  }
+
+  function addTaskAndCalendar() {
+    if (!calendarBridgeEnabled()) return openCalendarSetup();
+    const task = addTask();
+    sendTaskToCalendar(task);
+  }
+
+  function openCalendarSetup() {
+    $("#installShortcut").href = SHORTCUT_INSTALL_URL;
+    openSheet("calendarSheet");
+  }
+
+  function enableCalendarBridge() {
+    localStorage.setItem(CALENDAR_BRIDGE_KEY, "enabled");
+    closeSheet("calendarSheet");
+    showToast("日历连接已启用");
+  }
+
   function openTypeSheet() {
     $("#newTypeName").value = "";
     newTypeIcon = "walk";
@@ -406,6 +459,12 @@
     showToast("日历文件已生成");
   }
 
+  function sendEditedEvent() {
+    const task = store.tasks.find((item) => item.id === editingTaskId);
+    if (!task) return;
+    if (sendTaskToCalendar(task)) showToast("正在交给 Apple 日历");
+  }
+
   function openSheet(id) {
     const sheet = document.getElementById(id);
     sheet.hidden = false;
@@ -432,11 +491,15 @@
       clampSelectedTime();
       renderComposer();
     }));
-    $("#addTask").addEventListener("click", () => { try { addTask(); } catch (error) { showToast(error.message); } });
+    $("#addTask").addEventListener("click", () => { try { addTaskAndCalendar(); } catch (error) { showToast(error.message); } });
+    $("#addLocalOnly").addEventListener("click", () => { try { addTask(); } catch (error) { showToast(error.message); } });
+    $("#calendarSetupButton").addEventListener("click", openCalendarSetup);
+    $("#enableCalendarBridge").addEventListener("click", enableCalendarBridge);
     $("#saveType").addEventListener("click", saveCustomType);
     $("#editAllDay").addEventListener("change", syncEditAllDay);
     $("#saveEvent").addEventListener("click", saveEditedEvent);
     $("#deleteEvent").addEventListener("click", deleteEditedEvent);
+    $("#sendEvent").addEventListener("click", sendEditedEvent);
     $("#exportEvent").addEventListener("click", exportEditedEvent);
     $$('[data-close]').forEach((button) => button.addEventListener("click", () => closeSheet(button.dataset.close)));
     $$(".sheet-backdrop").forEach((backdrop) => backdrop.addEventListener("click", (event) => { if (event.target === backdrop) closeSheet(backdrop.id); }));

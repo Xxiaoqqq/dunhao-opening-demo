@@ -104,9 +104,10 @@
 
       <button class="primary-action" id="addTask">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M7 11h4M9 9v4"/></svg>
-        加入当天安排
+        加入 QuickCal 和 Apple 日历
       </button>
-      <p class="local-note">任务只保存在这台设备。需要时可从任务详情导出到 Apple 日历。</p>
+      <button class="text-action" id="addLocalOnly">只存到 QuickCal</button>
+      <p class="local-note">第一次需安装一次日历桥接快捷指令，之后点上面的按钮即可。<button id="calendarSetupButton">日历连接设置</button></p>
     </main>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -143,10 +144,28 @@
         </div>
         <label class="all-day-edit"><input id="editAllDay" type="checkbox" /> 全天任务</label>
         <div class="sheet-actions">
-          <button id="exportEvent" class="secondary-action">导出到 Apple 日历</button>
+          <button id="sendEvent" class="secondary-action">加入 Apple 日历</button>
+          <button id="exportEvent" class="text-action sheet-text-action">下载 .ics 备用文件</button>
           <button id="saveEvent" class="primary-action sheet-action">保存修改</button>
           <button id="deleteEvent" class="danger-action">删除任务</button>
         </div>
+      </section>
+    </div>
+
+    <div class="sheet-backdrop" id="calendarSheet" hidden>
+      <section class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="calendarSheetTitle">
+        <div class="sheet-handle"></div>
+        <div class="sheet-heading">
+          <div><p class="eyebrow">只设置一次</p><h2 id="calendarSheetTitle">连接 Apple 日历</h2></div>
+          <button class="close-sheet" data-close="calendarSheet" aria-label="关闭">×</button>
+        </div>
+        <div class="setup-copy">
+          <div class="setup-step"><span>1</span><div><strong>安装 QuickCal 快捷指令</strong><p>会在你的设备上接收任务信息，并交给 Apple 日历创建日程。</p></div></div>
+          <div class="setup-step"><span>2</span><div><strong>回到这里启用连接</strong><p>以后主按钮会同时保存到 QuickCal 和 Apple 日历。</p></div></div>
+        </div>
+        <a id="installShortcut" class="primary-action shortcut-install" href="#">安装快捷指令</a>
+        <button id="enableCalendarBridge" class="secondary-action setup-enable">我已安装，启用一键加入</button>
+        <p class="setup-footnote">首次运行时，Apple 可能会询问一次日历访问权限。全天任务会先按 24 小时时段写入；QuickCal 内仍会显示在全天区域。</p>
       </section>
     </div>
 
