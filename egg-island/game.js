@@ -3082,6 +3082,7 @@ function escapeText(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':
 // when a trailing chunk hasn't arrived, or if the browser rejects a blob URL.
 const islandVoiceBank=new Map();
 function storeVoice(path,base64){
+ if(islandVoiceBank.has(path))return;
  try{
   const raw=atob(base64),data=new Uint8Array(raw.length);
   for(let i=0;i<raw.length;i++)data[i]=raw.charCodeAt(i);
@@ -3248,7 +3249,7 @@ function tryPlay(audio){
  islandPlay(audio,e=>{
   if(e.name==='AbortError'||requested!==loadedTrack)return;
   if(e.name==='NotAllowedError'){if($('shelf').open)$('local').textContent='请轻点播放键开始试听';else toast('请轻点播放键开始播放');return}
-  const message=requested?.preview?'这段试听暂时无法播放，请检查网络或打开 Apple Music。':'这里暂时放不了这段音频，可以试试 MP3 或 M4A。';
+  const message=requested?.preview&&navigator.onLine===false?'歌曲试听需要联网，已载入的小动静可以照常听。':requested?.preview?'这段试听暂时无法播放，请检查网络或打开 Apple Music。':'这里暂时放不了这段音频，可以试试 MP3 或 M4A。';
   if($('shelf').open)$('local').textContent=message;else toast(message);
   stopPreview()
  })
@@ -3540,6 +3541,15 @@ function playTiny(){
   shuffleBag=voices.map((v,i)=>v.kind===1?i:-1).filter(i=>i>=0);
   for(let n=shuffleBag.length-1;n>0;n--){const q=Math.floor(Math.random()*(n+1));[shuffleBag[n],shuffleBag[q]]=[shuffleBag[q],shuffleBag[n]]}
   if(shuffleBag[shuffleBag.length-1]===chirpLast)shuffleBag.unshift(shuffleBag.pop())
+ }
+ 
+ // While the page is arriving, play an available chirp instead of waiting on a missing MP3.
+ const readyChirps=voices.map((v,i)=>v.kind===1&&islandVoiceBank.has(v.src)?i:-1).filter(i=>i>=0);
+ if(readyChirps.length&&!islandVoiceBank.has(voices[shuffleBag[shuffleBag.length-1]].src)){
+   let last=-1;
+   for(let j=shuffleBag.length-1;j>=0;j--)if(readyChirps.includes(shuffleBag[j])){last=j;break}
+   if(last>=0)shuffleBag.push(...shuffleBag.splice(last,1));
+   else shuffleBag.push(readyChirps[Math.floor(Math.random()*readyChirps.length)])
  }
  chirpLast=shuffleBag.pop();chirpMoment=clock;playEcho(chirpLast,'tap')
 }
@@ -4081,7 +4091,7 @@ function enter(i){
  }
 }
 function show(on=true){
- plain=!on;scene.hidden=plain;
+ plain=!on;scene.hidden=plain;connectionStatus();
  if(plain){hideArrival();stopEcho();cancelSharing();trip=null;swap=null;if(room===3)endBite();mot.place(mot.state.x,mot.state.ground)}
  hint()
 }
@@ -4169,7 +4179,7 @@ async function init(loaded){
  }
  size();wardrobe(3);
  stage.addEventListener('pointerdown',ev=>{
-  if(ev.target.closest('#arrive')){ev.stopImmediatePropagation();return}
+  if(ev.target.closest('#arrive,#island-health')){ev.stopImmediatePropagation();return}
   if(!ev.isPrimary||ev.button>0)return;
   const {x,y}=scenePoint(ev);
   const obj=hit(x/W,y/H);
@@ -4208,7 +4218,7 @@ async function init(loaded){
   if(e.key===' '&&e.target===stage){e.preventDefault();if(!plain){mot.act();playTiny()}else show()}
  });
  addEventListener('resize',size);if(window.ResizeObserver)new ResizeObserver(size).observe(stage);
- enter(4);$('loading').hidden=true;requestAnimationFrame(frame);setupArrival();
+ enter(4);window.islandTick?.(100);$('loading').hidden=true;requestAnimationFrame(frame);setupArrival();
  if(!db.persistent)toast('这里暂时无法长期保存，离开前请在记忆墙备份')
 }
 // Keep the touch coordinates in the same frame as the artwork, including while entering a room.
@@ -4224,13 +4234,15 @@ function deadline(job,ms) {
  const slow=new Promise((_,reject)=>{token=setTimeout(()=>reject(new Error('Timeout')),ms)});
  return Promise.race([job,slow]).finally(()=>clearTimeout(token))
 }
-function readPicture(url,ms=12500) {
+function readPicture(url,ms=12500,job,priority) {
  return new Promise((resolve,reject)=>{
   const im=new Image();
   const timeout=setTimeout(()=>{end();im.removeAttribute('src');reject(new Error('Image timeout'))},ms);
   function end(){clearTimeout(timeout);im.onload=im.onerror=null}
   im.onload=()=>{end();resolve(im)};
   im.onerror=()=>{end();reject(new Error('Image unavailable'))};
+  if(priority)im.fetchPriority=priority;
+  if(job)job.cancel=()=>{end();im.removeAttribute("src");reject(new Error("Retry"))};
   im.src=url
  })
 }
@@ -4254,41 +4266,162 @@ function upgradePicture(i,pic){
  }
 }
 const highRes=new Set(), inFlight=new Map(), retryAfter=new Map();
-let retryTimer;
 const detailGroups=[[3,12,13,14,15,16],[4,6],[5,9,1,0,2,8],[10],[11,7]];
 const costumes=[0,1,2,7,8];
-function upgrade(i){
- if(inFlight.has(i))return inFlight.get(i);
- if(highRes.has(i)||navigator.onLine===false||Date.now()<(retryAfter.get(i)||0))return Promise.resolve();
- const work=(async()=>{
+const imageAttempts=new Map();
+function upgrade(i,manual=false){
+ if(highRes.has(i))return Promise.resolve();
+ const prior=inFlight.get(i);
+ if(prior){
+  if(!manual||Date.now()-prior.start<2800)return prior.work;
+  prior.cancel?.()
+ }
+ if(!manual&&Date.now()<(retryAfter.get(i)||0))return Promise.resolve();
+ const job={start:Date.now(),cancel:null,early:!hydrated};inFlight.set(i,job);
+ job.work=(async()=>{
   for(let attempt=0;attempt<2;attempt++){
    try{
-    const im=await readPicture(files[i]+(attempt?'?retry=1':''),30000);
-    upgradePicture(i,im);highRes.add(i);retryAfter.delete(i);return
-   }catch(err){
-    if(!attempt)await new Promise(r=>setTimeout(r,900))
+    const urgent=sceneAssets().includes(i);
+    const ext=attempt||manual||imageAttempts.has(i)?'?retry='+Date.now():'';
+    const im=await readPicture(files[i]+ext,attempt?36000:15000,job,urgent?'high':'low');
+    if(inFlight.get(i)!==job)return;
+    upgradePicture(i,im);highRes.add(i);retryAfter.delete(i);imageAttempts.delete(i);
+    queueSave(i,job.early);connectionStatus();return
+   }catch{
+    if(inFlight.get(i)!==job)return;
+    if(!attempt){
+     if(navigator.onLine===false)break;
+     await new Promise(r=>setTimeout(r,800));
+     if(inFlight.get(i)!==job)return
+    }
    }
   }
-  const again=retryAfter.has(i);
-  retryAfter.set(i,Date.now()+20000);
-  if(!again){clearTimeout(retryTimer);retryTimer=setTimeout(upgradeHere,20200)}
- })().finally(()=>inFlight.delete(i));
- inFlight.set(i,work);
- return work
+  const failures=(imageAttempts.get(i)||0)+1;
+  imageAttempts.set(i,failures);
+  const next=Date.now()+Math.min(60000,6500*Math.pow(2,failures-1));retryAfter.set(i,next);
+  if(failures<=3)setTimeout(()=>{
+   if(retryAfter.get(i)===next&&!document.hidden&&navigator.onLine!==false&&sceneAssets().includes(i))upgrade(i)
+  },next-Date.now()+50);
+ } )().finally(()=>{if(inFlight.get(i)===job)inFlight.delete(i)});
+ return job.work
 }
 function sharpen(i){
  const queue=detailGroups[i].filter(n=>!highRes.has(n));
- async function next(){
-  while(queue.length&&room===i)await upgrade(queue.shift())
- }
+ async function next(){while(queue.length&&room===i)await upgrade(queue.shift())}
  return Promise.all([next(),next()])
 }
 function upgradeHere(){
  if(!art||!document.body.classList.contains('ready'))return;
  const current=sharpen(room);
- upgrade(costumes[look]);
+ upgrade(costumes[look]);connectionStatus();
  return current
 }
+
+const islandClipSizes={"audio/01.mp3":91576,"audio/02.mp3":95652,"audio/03.mp3":53333,"audio/04.mp3":84158,"audio/05.mp3":235146,"audio/06.mp3":15195,"audio/07.mp3":21987,"audio/08.mp3":30346,"audio/09.mp3":23554,"audio/10.mp3":22509,"audio/11.mp3":34003,"audio/12.mp3":17807,"audio/13.mp3":44452,"audio/14.mp3":54378,"audio/15.mp3":50721,"audio/16.mp3":117595,"audio/17.mp3":38182,"audio/18.mp3":117907,"audio/19.mp3":45497,"audio/20.mp3":31391,"audio/21.mp3":22509,"audio/22.mp3":73186,"audio/23.mp3":104114,"audio/24.mp3":71514,"audio/25.mp3":93247};
+// Ordinary network access is sufficient. Storage, workers and navigator.onLine are optional.
+const rescue=$('island-health');
+let hydrated=false, sinceChange=Date.now(), lastVoice=Date.now(), received=-1, lastRoom=-1, lastLook=-1;
+let checkLater=0, voiceBusy=false, recoveryAt=0;
+const toSave=new Set(), voiceFetches=new Set();
+function cachedAudioPath(v){return v.src||originals[v.food]}
+function availableCount(){return voices.reduce((n,v)=>n+Number(islandVoiceBank.has(cachedAudioPath(v))),0)}
+function sceneAssets(){
+ const ids=[backdrops[room]];
+ if(!plain)ids.push(costumes[look]);
+ if(room===2&&!plain)ids.push(9);
+ return [...new Set(ids)]
+}
+function scheduleStatus(ms){
+ clearTimeout(checkLater);
+ if(ms)checkLater=setTimeout(connectionStatus,ms)
+}
+function connectionStatus(){
+ if(!rescue||!document.body.classList.contains('ready'))return;
+ const now=Date.now(),n=availableCount();
+ if(received!==n){received=n;lastVoice=now}
+ if(lastRoom!==room||lastLook!==look){lastRoom=room;lastLook=look;sinceChange=now}
+ const ids=sceneAssets(),got=ids.filter(i=>highRes.has(i)).length;
+ const absent=got<ids.length,quiet=n<voices.length;
+ const needsWork=absent||quiet;
+ const labels=[];
+ if(absent)labels.push('高清 '+got+'/'+ids.length);
+ if(quiet)labels.push('原声 '+n+'/'+voices.length);
+ const lost=navigator.onLine===false;
+ const canRetry=lost||now-sinceChange>5500||quiet&&now-lastVoice>4800;
+ if(canRetry&&needsWork)labels.push(lost?'等联网':'轻点重试');
+ const label=labels.join(' · ');
+ if(rescue.textContent!==label)rescue.textContent=label;
+ rescue.hidden=plain||!needsWork||(!lost&&now-sinceChange<1650);
+ rescue.setAttribute('aria-label',label+'。点击重试加载');
+ rescue.classList.toggle('actionable',canRetry);
+ scheduleStatus(needsWork?650:0);
+ if(quiet&&now-lastVoice>=4600&&!lost&&!voiceBusy&&now>=recoveryAt)restoreClips();
+}
+async function restoreClips(){
+ if(voiceBusy||availableCount()===voices.length)return;
+ voiceBusy=true;recoveryAt=Date.now()+30000;
+ // Use a single small, same-origin request at a time only after the stream stalls.
+ let failures=0;
+ try{
+  for(const v of voices){
+   const path=cachedAudioPath(v);
+   if(islandVoiceBank.has(path)||voiceFetches.has(path))continue;
+   if(failures>=2||document.hidden)break;
+   const ac=window.AbortController?new AbortController():null;
+   const timer=setTimeout(()=>ac?.abort(),8500);
+   voiceFetches.add(path);
+   try{
+    const res=await fetch(path,{signal:ac?.signal,credentials:'omit',mode:'same-origin'});
+    if(res.status!==200||!/^audio\//i.test(res.headers.get('content-type')||''))throw Error('Not sound');
+    const bytes=await res.blob();
+    if(!bytes.size||bytes.size!==islandClipSizes[path])throw Error('Incomplete sound');
+    if(!islandVoiceBank.has(path))islandVoiceBank.set(path,URL.createObjectURL(bytes));
+    failures=0
+   }catch{failures++}finally{clearTimeout(timer);voiceFetches.delete(path)}
+  }
+ }finally{voiceBusy=false;recoveryAt=Date.now()+30000;connectionStatus()}
+}
+function retryCurrent(manual=false){
+ if(!document.body.classList.contains('ready'))return;
+ retryAfter.clear();recoveryAt=0;sinceChange=Date.now()-1650;
+ for(const i of sceneAssets())if(!highRes.has(i))upgrade(i,manual);
+ upgradeHere();restoreClips();connectionStatus();
+ if(manual)toast(navigator.onLine===false?'等连上网络，会自动补齐':'正在补齐画面和原声')
+}
+function queueSave(i,startedWithoutWorker){
+ if(!hydrated)toSave.add(files[i]);
+ else if(startedWithoutWorker){
+  try{navigator.serviceWorker.controller?.postMessage({loaded:[files[i]]})}catch{}
+ }
+}
+function registerIsland(){
+ if(!window.isSecureContext||!/^https?:$/.test(location.protocol)||!('serviceWorker'in navigator))return;
+ // Launch after the first page, never hold the map or the welcome for cache setup.
+ (async()=>{
+   const support=navigator.serviceWorker;
+   await support.register('./sw.js',{scope:'./',updateViaCache:'none'});
+   await support.ready;
+   const update=()=>{
+     if(!support.controller||new URL(support.controller.scriptURL).pathname!==new URL('./sw.js',location.href).pathname)return;
+     hydrated=true;
+     const paths=[...new Set(['island.woff2',...toSave,...Array.from(highRes,i=>files[i])])];
+     support.controller.postMessage({loaded:paths});toSave.clear();
+   };
+   support.addEventListener('controllerchange',update);update();
+ })().catch(()=>{})
+}
+function guardStart(){
+ if(!rescue)return;
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',registerIsland,{once:true});
+ else registerIsland();
+ rescue.addEventListener('click',e=>{e.stopPropagation();retryCurrent(true)});
+ window.addEventListener('online',()=>retryCurrent());
+ window.addEventListener('offline',connectionStatus);
+ window.addEventListener('pageshow',()=>{upgradeHere();connectionStatus()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){upgradeHere();connectionStatus()}});
+ connectionStatus()
+}
+
 // Room art is optional. Load one room ahead at a time, only after the
 // map & singer are crisp. Visits and music always have priority.
 async function warmRooms(){
@@ -4302,10 +4435,10 @@ async function warmRooms(){
 async function startIsland(){
  const bundle=$('island-art');
  if(!bundle){
-  if(!location.search.includes('v=5')){location.replace('./?v=5');return}
+  if(!location.search.includes('v=6')){location.replace('./?v=6');return}
   throw new Error('Update needed')
  }
- const items=JSON.parse(bundle.textContent);
+ window.islandTick?.(96); const items=JSON.parse(bundle.textContent);
  bundle.remove();
  const poster=$('island-preview');
  const mini=await Promise.all(items.map(async([w,h,src],i)=>{
@@ -4313,7 +4446,7 @@ async function startIsland(){
   let im;
   try{im=await readPicture(src||poster.src,2500)}
   catch(error){
-   if(i===11||i===7)throw error;
+   if(i===11||i===7){try{return await readPicture(files[i],8000)}catch{throw error}}
    // A broken optional preview must not hold the map behind a network request.
    im=await readPicture('data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=',900)
   }
@@ -4324,12 +4457,11 @@ async function startIsland(){
   return im
  }));
  if(poster!==mini[11])poster.remove();
- await init(mini);
+ window.islandTick?.(98);await init(mini);
  document.body.classList.add('ready');
+ guardStart();
  upgradeHere().then(()=>setTimeout(warmRooms,600));
- window.addEventListener('online',()=>{retryAfter.clear();upgradeHere()});
- window.addEventListener('pageshow',upgradeHere);
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)upgradeHere()})
+
 }
 startIsland().catch(err=>{
  console.warn('Island startup',err.name,err.message);
