@@ -21,17 +21,23 @@ const HASH = {
   "images/15.webp": "f1168c98646b0be3b392a34f66b1309f4589f29d2399654804cb2670e825aa8c",
   "images/16.webp": "14eee9318c554b1a11ce8b6db7469be87f856e4923f5facf6aeded50df6b09cb",
   "images/17.webp": "ee1367e96c9f2ea4b7a1f7435708ae56ca905174d58e37ed15f1aa39ed2ca060",
-  "index.html": "8fa28ca37f0340169c4a46ec98311d12e2dd7fc90705611cf85601f425448913",
+  "index.html": "b093bb1ec80bc269ae5b0f49062107d122c92339732a75a2a82c4f144ee8ec13",
   "island.woff2": "8cec528a6d9790887c33e06af71234e9a31e405050be6ef01927826aea7a6d40"
 };
 const PREFIX = 'yiyi-egg:' + ROOT.pathname + ':';
-const NAME = PREFIX + '7-' + HASH['index.html'].slice(0,14);
+const NAME = PREFIX + '8-' + HASH['index.html'].slice(0,14);
 const urlOf = path => new URL(path,ROOT).href;
 const HOME = urlOf('index.html');
 const pending = new Map();
 function homeURL(u) {
   return u.origin === ROOT.origin && [ROOT.pathname, ROOT.pathname+'index.html'].includes(u.pathname) &&
-    [...u.searchParams].every(([k,v])=> /^(v|again|hd)$/.test(k)&&/^\d{1,16}$/.test(v));
+    [...u.searchParams].every(([k,v])=> /^(v|again|hd|rooms)$/.test(k)&&/^\d{1,16}$/.test(v)||
+       /^(from|isappinstalled|scene|subscene|utm_(?:source|medium|campaign|term|content))$/.test(k)&&v.length<=128);
+}
+function cleanHome(u){
+  const url=new URL(u.pathname,ROOT);
+  for(const key of ['v','again','hd','rooms'])if(u.searchParams.has(key))url.searchParams.set(key,u.searchParams.get(key));
+  return url.href;
 }
 async function valid(path,res){
   if(!res || res.status!==200||res.redirected||res.type==='opaque'||res.headers.has('content-range'))return false;
@@ -57,7 +63,7 @@ async function install(){
   const windows = await self.clients.matchAll({type:'window',includeUncontrolled:true});
   const client = windows.find(w=>homeURL(new URL(w.url)));
   if(client){
-    try {if(await remember('index.html',await get(client.url,16000,'force-cache')))return;}catch{}
+    try {if(await remember('index.html',await get(cleanHome(new URL(client.url)),16000,'force-cache')))return;}catch{}
   }
   if(!await remember('index.html',await get(HOME,30000,'reload')))throw Error('Incomplete island page');
 }
@@ -107,11 +113,11 @@ self.addEventListener('fetch',e=>{
       const saved=await cached('index.html');
       if(!saved)return fetch(req);
       const v=u.searchParams.get('v');
-      if((!v||Number(v)<=7)&&!u.searchParams.has('again')&&req.cache!=='reload')return saved;
+      if((!v||Number(v)<=8)&&!u.searchParams.has('again')&&req.cache!=='reload')return saved;
       // Explicit reloads and new version links can update immediately; recover
       // from a broken connection without replacing a good page by a prefix.
       try{
-        const fresh=await get(req.url,2800,'no-cache');
+        const fresh=await get(cleanHome(u),2800,'no-cache');
         if(fresh.status===200 && fresh.headers.get('content-type')?.includes('text/html')){
           const data=await fresh.clone().text();
           if(data.includes('name="island-build"')&&data.trimEnd().endsWith('</html>'))return fresh;

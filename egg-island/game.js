@@ -325,7 +325,7 @@ function createMotion(stage, getHeight, onEvent = () => {}, getArea = () => null
   (host||stage).addEventListener('keyup',keyup);
   (host||stage).addEventListener('blur',blur);
   reset();
-  return {update,reset,demo,move,place,act,state};
+  return {update,reset,demo,move,place,act,state,get pressed(){return !!press}};
 }
 
 const tau=Math.PI*2, sat=x=>Math.min(1,Math.max(0,x)), smooth=t=>sat(t)*sat(t)*(3-2*sat(t));
@@ -3933,7 +3933,7 @@ function nextPoint(){
 function travel(s){
  if(room!==4)return;
  if(trip){
-   if(s.mode==='held'||s.mode==='tap'||s.mode==='drop'){trip=null;hint();return}
+   if(s.mode==='held'||s.mode==='tap'||s.mode==='drop'){abandonTrip();return}
    if(s.mode==='land'||s.mode==='idle'){
       if(trip.points.length){nextPoint();return}
       if(!closeTo(s,paths[trip.i][paths[trip.i].length-1],38)){trip=null;hint();return}
@@ -3944,7 +3944,7 @@ function travel(s){
       }
     }
  }else{
-   const i=paths.findIndex(p=>closeTo(s,p[p.length-1],53));
+   if(mot.pressed)return; const i=doorway(s);
    if(i<0)landing=-1;
    else if(i!==landing&&s.mode!=='held'&&s.mode!=='drop'&&clock>tapDelay){landing=i;goToSite(i)}
  }
@@ -4096,7 +4096,7 @@ function enter(i){
 }
 function show(on=true){
  plain=!on;scene.hidden=plain;connectionStatus();
- if(plain){hideArrival();stopEcho();cancelSharing();trip=null;swap=null;if(room===3)endBite();mot.place(mot.state.x,mot.state.ground)}
+ if(plain){hideArrival();stopEcho();cancelSharing();if(room===4)landing=doorway(mot.state);trip=null;swap=null;if(room===3)endBite();mot.place(mot.state.x,mot.state.ground)}
  hint()
 }
 function effect(type,x,y){
@@ -4195,7 +4195,7 @@ async function init(loaded){
    ev.preventDefault();ev.stopImmediatePropagation();
    if(plain)show();else friend.pet(clock);stage.focus({preventScroll:true});return
   }
-  if(room===4){trip=null;hint();if(bitMode==='welcome')stopEcho()}
+  if(room===4){abandonTrip();if(bitMode==='welcome')stopEcho()}
  },true);
  mot=createMotion(stage,()=>h,effect,()=>ground[room],pick);
  for(let i=0;i<4;i++){
@@ -4205,7 +4205,7 @@ async function init(loaded){
   b.onpointerleave=b.onblur=()=>{if(hoverSite===i)hoverSite=-1}
  }
  $('back').onclick=()=>enter(4);$('room4').onclick=()=>{inMap=-1;mapSpot=[...crossroads];enter(4)};
- $('walk').onclick=()=>{trip=null;show();solo=-50;if(room===4){landing=-1;mot.demo()}else mot.demo()};
+ $('walk').onclick=()=>{trip=null;show();solo=-50;if(room===4){landing=doorway(mot.state);mot.demo()}else mot.demo()};
  $('gust').onclick=()=>{show();gust=clock;if(room===1)burst=clock};
  $('act').onclick=()=>{show();if(room===1)encore();else if(room===2)swapDress(slots.indexOf((look+1)%5));else if(room===0)newShow();else if(room===3)bite(dish,eaten>=-10);else friend.pet(clock)};
  $('bare').onclick=()=>show(plain);
@@ -4218,7 +4218,7 @@ async function init(loaded){
  window.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.key==='Escape'){if(room!==4)enter(4);else stopTrip()}
   if(e.code==='KeyE'){show();friend.pet(clock)}
-  if(e.key.startsWith('Arrow')){trip=null;hint()}
+  if(e.key.startsWith('Arrow')&&room===4)abandonTrip()
   if(e.key===' '&&e.target===stage){e.preventDefault();if(!plain){mot.act();playTiny()}else show()}
  });
  addEventListener('resize',size);if(window.ResizeObserver)new ResizeObserver(size).observe(stage);
@@ -4304,29 +4304,38 @@ function retryCurrent(manual=false){
  recoveryAt=0;restoreClips();connectionStatus();
  if(manual)toast(navigator.onLine===false?'等连上网络，会自动补齐':'正在补齐原声')
 }
+let workerBusy=false,workerListening=false,workerInUse=null,retryWorker=0,attempts=0;
 function registerIsland(){
- if(!window.isSecureContext||!/^https?:$/.test(location.protocol)||!('serviceWorker'in navigator))return;
- // Launch after the first page, never hold the map or the welcome for cache setup.
+ if(workerBusy||workerInUse||!window.isSecureContext||!/^https?:$/.test(location.protocol)||!('serviceWorker'in navigator))return;
+ if(document.readyState==='loading')return;
+ workerBusy=true;clearTimeout(retryWorker);
  (async()=>{
    const support=navigator.serviceWorker;
-   await support.register('./sw.js',{scope:'./',updateViaCache:'none'});
-   await support.ready;
-   const update=()=>{
-     if(!support.controller||new URL(support.controller.scriptURL).pathname!==new URL('./sw.js',location.href).pathname)return;
-     window.islandGallery.cache(support.controller)
-   };
-   support.addEventListener('controllerchange',update);update();
- })().catch(()=>{})
+   function sync(){
+    const worker=support.controller;
+    if(!worker||worker===workerInUse||new URL(worker.scriptURL).pathname!==new URL('./sw.js',location.href).pathname)return;
+    workerInUse=worker;clearTimeout(retryWorker);
+    window.islandGallery.cache(worker)
+   }
+   if(!workerListening){support.addEventListener('controllerchange',sync);workerListening=true}
+   await deadline(support.register('./sw.js',{scope:'./',updateViaCache:'none'}),18000);
+   sync();
+   await deadline(support.ready,35000);
+   sync()
+ })().catch(()=>{}).finally(()=>{
+   workerBusy=false;
+   if(!workerInUse&&navigator.onLine!==false&&++attempts<=2)retryWorker=setTimeout(registerIsland,8000*attempts)
+ })
 }
 function guardStart(){
  if(!rescue)return;
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',registerIsland,{once:true});
  else registerIsland();
  rescue.addEventListener('click',e=>{e.stopPropagation();retryCurrent(true)});
- window.addEventListener('online',()=>retryCurrent());
+ window.addEventListener('online',()=>{attempts=0;registerIsland();retryCurrent()});
  window.addEventListener('offline',connectionStatus);
- window.addEventListener('pageshow',()=>{connectionStatus()});
- document.addEventListener('visibilitychange',()=>{if(!document.hidden){connectionStatus()}});
+ window.addEventListener('pageshow',e=>{if(e.persisted)registerIsland();connectionStatus()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){registerIsland();connectionStatus()}});
  connectionStatus()
 }
 
@@ -4343,8 +4352,12 @@ function mountArt(i){
   stage.insertBefore(im,scene)
  }
  if((i===12||i===13)&&$('shelf').open){
-  renderLibrary();
-  if(printedEntry)printPreview($('jacket'),printedEntry,true)
+  const entry=catalog[i-12];
+  if(!onlineArt.has(entry.artwork)){
+   for(const button of $('records').querySelectorAll('.jacket'))if(button.dataset.key===entry.id)paintJacket(button,entry);
+   if(printedEntry===entry)printPreview($('jacket'),printedEntry,true);
+   if(chosenSong()===entry)updateDisc()
+  }
  }
 }
 function closePassage(){
@@ -4376,11 +4389,17 @@ function prepareRoom(target){
   if(blocked)visible()
  })
 }
+function doorway(s){
+ return paths.findIndex(p=>closeTo(s,p[p.length-1],53))
+}
+function abandonTrip(){
+ // Stay at the actual doorway until we walk away or explicitly select a room.
+ landing=doorway(mot.state);trip=null;hint()
+}
 function stopTrip(){
  if(!trip)return;
- const dest=trip.i,s=mot.state;
- landing=dest;trip=null;
- mot.place(s.x,s.ground,s.dir);hint()
+ const s=mot.state;
+ mot.place(s.x,s.ground,s.dir);abandonTrip()
 }
 async function startIsland(){
  gallery.code(8);
