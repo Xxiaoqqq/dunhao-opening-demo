@@ -3814,6 +3814,7 @@ let mapSpot=[...crossroads],inMap=-1,trip=null,landing=-1,hoverSite=-1,tapDelay=
 function siteAt(x,y){const label=signAt(x,y);if(label>=0)return label;return sites.findIndex(([a,b,w,k])=>((x*1672-a)/w)**2+((y*941-b)/k)**2<1.05)}
 function closeTo(s,pt,dist=40){return Math.hypot(s.x/W*1672-pt[0],s.ground/H*941-pt[1])<dist}
 function goToSite(i){
+ if(i!==room){upgrade(backdrops[i]);if(i===2)upgrade(9);if(i===1)upgrade(6)}
  if(room!==4){if(room===i){if(i===0)togglePlay();if(i===1)encore();if(i===2)swapDress(0);if(i===3)showMenu();return}enter(4)}
  show();let s=mot.state,from=[s.x/W*1672,s.ground/H*941],route=paths[i],j=-1,k=0,min=Infinity;
  paths.forEach((a,z)=>a.forEach(([x,y],n)=>{const diff=Math.hypot(x-from[0],y-from[1]);if(diff<min){min=diff;j=z;k=n}}));
@@ -3880,7 +3881,7 @@ function makeGlyph(ch,tone){
  signSprites.set(key,tile);return tile
 }
 function writeInAir(i,active){
- const layout=paperTags[i],w=W/1672,k=layout.size*w,words=Array.from(letters[i]);
+ const layout=paperTags[i],w=W/1672,k=layout.size*w*(W<750?(i===3?1.10:1.16):1),words=Array.from(letters[i]);
  const t=softMotion.matches?0:clock,phase=t*1.67+i*2.19;
  const pulse=softMotion.matches?0:Math.exp(-Math.max(0,clock-gust)*.89)*Math.sin((clock-gust)*4.3+i*.65);
  const centerX=layout.x*w+k*(.104*Math.cos(.7*phase)+pulse*.43);
@@ -3971,7 +3972,7 @@ function size(){
  if(!stage.clientWidth||!stage.clientHeight)return;
  W=stage.clientWidth;H=stage.clientHeight;
  h=H*(poses[room][2]+((turnedPhone.matches?innerHeight:innerWidth)<600?.045:0));
- let d=Math.min(2.5,devicePixelRatio||1);
+ const d=Math.min(devicePixelRatio||1,3,Math.sqrt(8300000/(W*H)));
  scene.width=Math.round(W*d);scene.height=Math.round(H*d);
  g.setTransform(scene.width/W,0,0,scene.height/H,0,0);g.imageSmoothingQuality='high'
 }
@@ -4123,7 +4124,7 @@ async function init(loaded){
  if(!db.persistent)toast('这里暂时无法长期保存，离开前请在记忆墙备份')
 }
 // Keep the touch coordinates in the same frame as the artwork, including while entering a room.
-const turnedPhone=matchMedia('(orientation:portrait) and (max-width: 720px)');
+const turnedPhone=matchMedia('(orientation:portrait) and (max-width: 720px) and (pointer:coarse)');
 function scenePoint(e) {
  const r=stage.getBoundingClientRect(),turn=turnedPhone.matches;
  const u=turn?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width;
@@ -4164,9 +4165,31 @@ function upgradePicture(i,pic){
   if(i>=14&&$('photoBook').open&&$('snapTitle').textContent===snapshots[i-14].title)showSnap(i-14)
  }
 }
-const highRes=new Set(), inFlight=new Set(), retryAfter=new Map();
+const highRes=new Set([7,11]), inFlight=new Set(), retryAfter=new Map();
+const incoming=new Set([3,4,5,10]);
+let retryTimer;
+// Each room follows the playable map in the same HTTP response. If the stream
+// is interrupted, use the ordinary WebP URL when entering that room instead.
+async function takeRoom(i,element){
+ const source=element.textContent;
+ element.remove();
+ try{
+  const pic=await readPicture(source);
+  if(art)upgradePicture(i,pic);
+  else beforeStart.set(i,pic);
+  highRes.add(i);
+ }catch{
+  if(art&&backdrops[room]===i)setTimeout(()=>upgrade(i),0)
+ }finally{incoming.delete(i)}
+}
+const beforeStart=new Map();
+function checkRoomStream(){
+ if(!incoming.size)return;
+ incoming.clear();
+ upgradeHere()
+}
 async function upgrade(i){
- if(highRes.has(i)||inFlight.has(i)||navigator.onLine===false||Date.now()<(retryAfter.get(i)||0))return;
+ if(highRes.has(i)||incoming.has(i)||inFlight.has(i)||navigator.onLine===false||Date.now()<(retryAfter.get(i)||0))return;
  inFlight.add(i);
  try{
   for(let attempt=0;attempt<2;attempt++){
@@ -4177,7 +4200,9 @@ async function upgrade(i){
     if(!attempt)await new Promise(r=>setTimeout(r,600))
    }
   }
+  const again=retryAfter.has(i);
   retryAfter.set(i,Date.now()+20000);
+  if(!again){clearTimeout(retryTimer);retryTimer=setTimeout(upgradeHere,20200)}
  }finally{inFlight.delete(i)}
 }
 const detailGroups=[[3,12,13,14,15,16],[4,6],[5,9,1,0,2,8],[10],[11,7]];
@@ -4197,7 +4222,7 @@ async function startIsland(){
  const bundle=$('island-art');
  if(!bundle){
   // An earlier cached HTML document can reference the new standalone script.
-  if(!location.search.includes('mobile=2')){location.replace('./?mobile=2');return}
+  if(!location.search.includes('v=3')){location.replace('./?v=3');return}
   throw new Error('Update needed')
  }
  const items=JSON.parse(bundle.textContent);
@@ -4211,9 +4236,12 @@ async function startIsland(){
   }
   return im
  }));
+ for(const [i,im] of beforeStart)mini[i]=im;
+ beforeStart.clear();
  await init(mini);
  document.body.classList.add('ready');
  upgradeHere();
+ setTimeout(checkRoomStream,12000);
  window.addEventListener('online',()=>{retryAfter.clear();upgradeHere()});
  window.addEventListener('pageshow',upgradeHere)
 }
