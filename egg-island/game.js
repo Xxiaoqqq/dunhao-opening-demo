@@ -1,5 +1,5 @@
 'use strict';
-const files=["images/01.webp","images/02.webp","images/03.webp","images/04.webp","images/05.webp","images/06.webp","images/07.webp","images/08.webp","images/09.webp","images/10.webp","images/11.webp","images/12.webp","images/13.webp","images/14.webp","images/15.webp","images/16.webp","images/17.webp"],catalog=[{"id":"shan-6793663292","title":"还有什么更好的","src":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ec/7e/29/ec7e290a-38e1-0276-6c95-b955771193f8/mzaf_17266007196986583218.plus.aac.p.m4a","link":"https://music.apple.com/us/album/%E8%BF%98%E6%9C%89%E4%BB%80%E4%B9%88%E6%9B%B4%E5%A5%BD%E7%9A%84/6793663290?i=6793663292&uo=4","artwork":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/ec/62/41/ec6241c6-60d0-878b-0c5e-d753d5c57936/4896016827863.jpg/600x600bb.jpg","album":"还有什么更好的 - Single","artist":"单依纯","provider":"Apple Music","preview":true},{"id":"shan-1843080016","title":"纯妹妹","src":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/87/c6/b1/87c6b1d9-565a-62fc-43b4-febb823d81bd/mzaf_6083143462737936764.plus.aac.p.m4a","link":"https://music.apple.com/us/album/%E7%BA%AF%E5%A6%B9%E5%A6%B9/1843079234?i=1843080016&uo=4","artwork":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/fd/4b/1f/fd4b1fd0-36f1-63d8-7403-13bebedf18b5/4896004489745.jpg/600x600bb.jpg","album":"纯妹妹 - Single","artist":"单依纯","provider":"Apple Music","preview":true},{"id":"shan-6793663459","title":"珠玉","src":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/94/58/ac/9458ac61-6b72-2b8c-b4aa-472896bdbfa8/mzaf_879610361207174715.plus.aac.p.m4a","link":"https://music.apple.com/us/album/%E7%8F%A0%E7%8E%89/6793663458?i=6793663459&uo=4","artwork":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/f4/5a/76/f45a7697-493a-b0c9-a8eb-fb8481602a39/4896016827856.jpg/600x600bb.jpg","album":"珠玉 - Single","artist":"单依纯","provider":"Apple Music","preview":true},{"id":"shan-6793663318","title":"有趣","src":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/fa/ce/18/face1834-f0f0-4595-1fc7-e4c5b1959594/mzaf_6840963657776160149.plus.aac.p.m4a","link":"https://music.apple.com/us/album/%E6%9C%89%E8%B6%A3/6793663316?i=6793663318&uo=4","artwork":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/24/38/df/2438df8f-d582-1c9c-7e10-93e1223f822e/4896016827849.jpg/600x600bb.jpg","album":"有趣 - Single","artist":"单依纯","provider":"Apple Music","preview":true},{"id":"shan-6793663243","title":"我管不住我自己","src":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/79/cb/af/79cbaf39-29c0-72c9-fb9a-8568f9af74f2/mzaf_6308321496445332836.plus.aac.p.m4a","link":"https://music.apple.com/us/album/%E6%88%91%E7%AE%A1%E4%B8%8D%E4%BD%8F%E6%88%91%E8%87%AA%E5%B7%B1/6793663242?i=6793663243&uo=4","artwork":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/13/84/d7/1384d7f9-6929-e956-b1e1-8b0b99327f3d/4896016827870.jpg/600x600bb.jpg","album":"我管不住我自己 - Single","artist":"单依纯","provider":"Apple Music","preview":true},{"id":"shan-1843079941","title":"照片","src":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/14/b1/eb/14b1eb00-c492-ad63-17fa-9775dfd54ee0/mzaf_630037197938109710.plus.aac.p.m4a","link":"https://music.apple.com/us/album/%E7%85%A7%E7%89%87/1843079938?i=1843079941&uo=4","artwork":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/bb/cc/ba/bbccba40-9817-71ca-a28c-91637b6ce4fa/4896004489790.jpg/600x600bb.jpg","album":"照片 - Single","artist":"单依纯","provider":"Apple Music","preview":true},{"id":"shan-1843081452","title":"空耳","src":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/30/8c/24/308c2437-adf3-d9a5-9932-404d6523b556/mzaf_17614534500731136623.plus.aac.p.m4a","link":"https://music.apple.com/us/album/%E7%A9%BA%E8%80%B3/1843081451?i=1843081452&uo=4","artwork":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/ce/10/77/ce10777a-4f5c-7321-0d0b-af82ffb3a3a7/4896004489684.jpg/600x600bb.jpg","album":"勇敢额度","artist":"单依纯","provider":"Apple Music","preview":true},{"id":"shan-1864543217","title":"还你茉莉","src":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/28/c9/51/28c951ee-049e-3792-2bf4-14977067c93f/mzaf_12863887917617937682.plus.aac.p.m4a","link":"https://music.apple.com/us/album/%E8%BF%98%E4%BD%A0%E8%8C%89%E8%8E%89/1864543075?i=1864543217&uo=4","artwork":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/66/a5/ad/66a5ad30-4106-a2e5-3400-54983e51bfdf/4896004765894.jpg/600x600bb.jpg","album":"纯妹妹","artist":"单依纯","provider":"Apple Music","preview":true},{"id":"shan-1864543213","title":"我表示理解","src":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/4d/b4/ee/4db4ee87-b54c-addd-81ae-f78237cf8341/mzaf_3409262964792379010.plus.aac.p.m4a","link":"https://music.apple.com/us/album/%E6%88%91%E8%A1%A8%E7%A4%BA%E7%90%86%E8%A7%A3/1864543075?i=1864543213&uo=4","artwork":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/66/a5/ad/66a5ad30-4106-a2e5-3400-54983e51bfdf/4896004765894.jpg/600x600bb.jpg","album":"纯妹妹","artist":"单依纯","provider":"Apple Music","preview":true},{"id":"shan-1864543218","title":"多少的光阴","src":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0c/bd/c6/0cbdc6f6-a727-1c02-adf9-2294dfcd8d72/mzaf_6505494885105555620.plus.aac.p.m4a","link":"https://music.apple.com/us/album/%E5%A4%9A%E5%B0%91%E7%9A%84%E5%85%89%E9%98%B4/1864543075?i=1864543218&uo=4","artwork":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/66/a5/ad/66a5ad30-4106-a2e5-3400-54983e51bfdf/4896004765894.jpg/600x600bb.jpg","album":"纯妹妹","artist":"单依纯","provider":"Apple Music","preview":true},{"id":"shan-1864543203","title":"向日葵朝着夜","src":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/2c/0f/39/2c0f39e0-6d40-8fe6-c149-ac69e92e4725/mzaf_3939761767676785307.plus.aac.p.m4a","link":"https://music.apple.com/us/album/%E5%90%91%E6%97%A5%E8%91%B5%E6%9C%9D%E7%9D%80%E5%A4%9C/1864543075?i=1864543203&uo=4","artwork":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/66/a5/ad/66a5ad30-4106-a2e5-3400-54983e51bfdf/4896004765894.jpg/600x600bb.jpg","album":"纯妹妹","artist":"单依纯","provider":"Apple Music","preview":true},{"id":"shan-1864543209","title":"假如我们还爱着","src":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/21/8d/f4/218df4ec-7a7d-697c-d50b-c30f2cdfa0f6/mzaf_17835943194769182851.plus.aac.p.m4a","link":"https://music.apple.com/us/album/%E5%81%87%E5%A6%82%E6%88%91%E4%BB%AC%E8%BF%98%E7%88%B1%E7%9D%80/1864543075?i=1864543209&uo=4","artwork":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/66/a5/ad/66a5ad30-4106-a2e5-3400-54983e51bfdf/4896004765894.jpg/600x600bb.jpg","album":"纯妹妹","artist":"单依纯","provider":"Apple Music","preview":true},{"id":"shan-1697113448","title":"想你时风起 (电视剧《我的人间烟火》回忆主题曲)","src":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/26/6d/d0/266dd050-3ac9-5048-2ee7-12fe4b97e79d/mzaf_15637666342140675736.plus.aac.p.m4a","link":"https://music.apple.com/us/album/%E6%83%B3%E4%BD%A0%E6%97%B6%E9%A3%8E%E8%B5%B7-%E7%94%B5%E8%A7%86%E5%89%A7-%E6%88%91%E7%9A%84%E4%BA%BA%E9%97%B4%E7%83%9F%E7%81%AB-%E5%9B%9E%E5%BF%86%E4%B8%BB%E9%A2%98%E6%9B%B2/1697113439?i=1697113448&uo=4","artwork":"https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/f6/8b/ea/f68bea2b-c11d-50ae-14c2-5f83323d4513/cover.jpg/600x600bb.jpg","album":"想你时风起 (电视剧《我的人间烟火》回忆主题曲) - Single","artist":"单依纯","provider":"Apple Music","preview":true},{"id":"shan-1888556667","title":"光波","src":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f8/5f/d4/f85fd409-d025-0dfd-c376-a57bc0d6ca16/mzaf_10612873344544581038.plus.aac.p.m4a","link":"https://music.apple.com/us/album/%E5%85%89%E6%B3%A2/1888556666?i=1888556667&uo=4","artwork":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/41/56/de/4156deb8-11cf-ccfb-93a0-87fac69acec2/4896016213215.jpg/600x600bb.jpg","album":"光波 - Single","artist":"单依纯","provider":"Apple Music","preview":true},{"id":"shan-1601955488","title":"永不失联的爱 (Live)","src":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/3d/f1/db/3df1db28-4210-2a4a-ce40-3e6bdc82c831/mzaf_13360344271886159511.plus.aac.p.m4a","link":"https://music.apple.com/us/album/%E6%B0%B8%E4%B8%8D%E5%A4%B1%E8%81%94%E7%9A%84%E7%88%B1-live/1601954975?i=1601955488&uo=4","artwork":"https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/97/ba/c3/97bac371-f977-3afb-1cb6-bb449ecf16ed/4894859299274.jpg/600x600bb.jpg","album":"2020中国好声音第3期 (Live)","artist":"单依纯","provider":"Apple Music","preview":true}],voices=[{"id":"gz-welcome","title":"欢迎大家登陆蛋岛！","source":"广州 · 6 月 27 日","stamp":"00:08","kind":0,"note":"广州场 · 粤语","length":5.66,"waveform":[62,66,98,71,79,72,100,88,76,67,71,89,85,68,51,90,63,71,67,64,64,77,49,54,50,92,88,82,75,77,77,91,81,75,63,61,85,67,61,55,52,84,88,73,55,52,49,55,57,69,78,91,97,97,82,48],"url":"https://www.bilibili.com/video/BV1iiTY6GEm3/?t=8","src":"audio/01.mp3"},{"id":"landing-you","title":"全场一起接「蛋岛」","source":"成都 · 9 月 12 日","stamp":"39:53","kind":0,"note":"成都场 · 大合声","length":4.72,"waveform":[61,74,73,73,82,79,77,76,65,84,79,48,86,99,92,75,59,54,46,69,70,56,62,74,73,62,42,38,35,29,37,31,34,36,40,46,47,55,59,66,70,74,74,81,81,84,95,95,99,100,90,93,88,89,86,52],"url":"https://www.youtube.com/watch?v=DxIFsfgMP_I&t=2393s","src":"audio/02.mp3"},{"id":"landing-sh","title":"欢迎你们来到蛋岛","source":"上海 · 7 月 17 日","stamp":"38:36","kind":0,"note":"上海场 · 轻声说","length":2.6,"waveform":[39,50,86,82,68,62,52,80,83,89,81,78,81,59,75,68,61,87,97,78,76,81,100,83,68,65,99,98,81,78,72,61,72,90,96,73,72,66,53,53,52,45,46,39,39,34,35,33,30,37,34,37,40,40,32,18],"url":"https://www.youtube.com/watch?v=jccQ0nLx_DQ&t=2316s","src":"audio/03.mp3"},{"id":"island-xm","title":"欢迎厦门的朋友登岛","source":"厦门 · 6 月 13 日","stamp":"39:15","kind":0,"note":"厦门场 · 欢呼","length":4.14,"waveform":[24,55,60,46,40,47,54,58,45,45,47,49,75,77,57,63,55,48,63,61,48,50,63,60,56,69,64,64,63,66,61,64,60,60,63,66,66,72,79,80,82,91,89,89,95,89,84,88,95,100,95,95,88,88,84,51],"url":"https://www.youtube.com/watch?v=89d-2mmjdwU&t=2355s","src":"audio/04.mp3"},{"id":"landing-long","title":"登……登陆，对吗？","source":"成都 · 9 月 12 日","stamp":"39:39","kind":0,"note":"成都场 · 慢慢念","length":11.69,"waveform":[40,84,67,67,59,53,27,28,26,17,74,61,68,79,75,45,37,21,15,13,50,63,70,63,61,46,67,73,84,68,50,31,63,73,44,39,53,61,71,72,69,62,55,43,64,55,45,34,80,100,63,52,55,69,82,82],"url":"https://www.youtube.com/watch?v=DxIFsfgMP_I&t=2379s","src":"audio/05.mp3"},{"id":"chirp-haha","title":"一口气笑三声","source":"广州美食打卡","stamp":"02:10","kind":1,"note":"哈哈哈","length":0.76,"waveform":[0,3,18,32,42,47,41,44,44,35,43,48,59,60,67,100,91,67,51,57,51,46,52,48,52,46,45,34,57,72,84,79,88,98,67,53,48,58,46,48,51,37,43,43,55,89,85,83,85,70,51,42,30,22,12,3],"url":"https://www.youtube.com/watch?v=TCeJmMZL-j0&t=130s","src":"audio/06.mp3"},{"id":"chirp-yum","title":"嗯～","source":"广州美食打卡","stamp":"02:49","kind":1,"note":"嗯～","length":1.1,"waveform":[0,16,39,56,57,59,52,55,60,70,71,60,75,72,71,76,74,84,84,93,98,89,100,88,66,64,65,65,84,83,88,80,72,65,68,57,54,45,42,45,46,38,43,38,39,34,36,32,35,38,34,30,25,18,12,7],"url":"https://www.youtube.com/watch?v=TCeJmMZL-j0&t=169s","src":"audio/07.mp3"},{"id":"chirp-giggle","title":"可是……噗","source":"广州美食打卡","stamp":"00:13","kind":1,"note":"可是……","length":1.52,"waveform":[1,24,48,67,75,95,100,81,81,58,60,64,53,52,63,69,73,77,83,75,68,64,59,54,54,45,46,52,46,49,45,46,50,54,60,63,59,54,60,53,53,58,56,61,53,60,58,48,52,54,57,46,36,35,22,9],"url":"https://www.youtube.com/watch?v=TCeJmMZL-j0&t=13s","src":"audio/08.mp3"},{"id":"huha","title":"噢吼吼","source":"厦门 · 6 月 13 日","stamp":"39:10","kind":1,"note":"噢吼吼","length":1.12,"waveform":[0,8,31,40,35,33,39,47,41,35,36,36,42,62,76,93,76,54,41,43,41,44,37,43,86,100,96,77,47,45,44,41,40,40,49,47,41,44,49,44,40,40,45,46,48,50,44,48,50,49,44,35,35,25,19,11],"url":"https://www.youtube.com/watch?v=89d-2mmjdwU&t=2350s","src":"audio/09.mp3"},{"id":"chirp-wow","title":"哇塞！","source":"广州美食打卡","stamp":"00:52","kind":1,"note":"哇塞！","length":1.12,"waveform":[0,18,46,64,57,49,50,49,52,58,52,43,51,46,58,69,70,58,54,57,64,71,64,73,79,72,69,98,83,89,81,75,98,100,74,63,52,61,52,59,66,75,75,74,74,60,66,54,62,63,77,66,45,35,25,2],"url":"https://www.youtube.com/watch?v=TCeJmMZL-j0&t=52s","src":"audio/10.mp3"},{"id":"laugh-sh","title":"笑出小气音","source":"上海 · 7 月 17 日","stamp":"38:27","kind":1,"note":"嘿嘿","length":1.63,"waveform":[0,49,86,92,100,84,76,89,81,81,71,80,76,82,61,74,73,76,75,72,72,63,65,57,65,49,56,62,53,58,50,47,45,42,41,39,44,43,40,36,74,69,67,43,54,51,47,56,61,38,38,45,37,33,19,11],"url":"https://www.youtube.com/watch?v=jccQ0nLx_DQ&t=2307s","src":"audio/11.mp3"},{"id":"chirp-sigh","title":"啊～","source":"广州美食打卡","stamp":"03:50","kind":1,"note":"啊～","length":0.89,"waveform":[0,18,54,82,100,100,95,100,94,87,81,72,64,69,71,74,72,71,70,68,57,44,51,61,68,58,45,42,48,44,46,49,43,34,34,36,33,28,30,29,28,32,34,28,25,32,29,22,27,30,26,28,19,15,8,1],"url":"https://www.youtube.com/watch?v=TCeJmMZL-j0&t=230s","src":"audio/12.mp3"},{"id":"win","title":"我肯定不会输的","source":"上海 · 7 月 17 日","stamp":"38:14","kind":1,"note":"不会输的～","length":2.16,"waveform":[45,79,67,60,69,87,75,64,59,53,59,58,58,59,66,69,65,63,61,57,64,68,69,100,79,96,84,93,84,85,81,90,84,87,70,79,59,70,71,75,91,75,71,80,67,76,76,77,75,86,79,95,87,97,77,47],"url":"https://www.youtube.com/watch?v=jccQ0nLx_DQ&t=2294s","src":"audio/13.mp3"},{"id":"milk","title":"成都话喊纯牛奶","source":"成都 · 9 月 12 日","stamp":"39:08","kind":1,"note":"纯牛奶～","length":2.64,"waveform":[22,69,67,61,61,67,56,54,50,52,47,43,42,53,72,59,54,47,44,50,54,56,69,95,89,100,93,90,43,46,67,89,74,68,61,62,46,44,40,37,36,34,32,27,25,26,23,23,21,23,27,41,39,39,31,14],"url":"https://www.youtube.com/watch?v=DxIFsfgMP_I&t=2348s","src":"audio/14.mp3"},{"id":"happy-sh","title":"你们开心吗今天？","source":"上海 · 7 月 17 日","stamp":"38:29","kind":2,"note":"上海场","length":2.47,"waveform":[8,24,29,30,38,54,69,58,35,89,74,76,65,46,42,53,66,54,46,39,91,82,69,61,57,66,75,51,40,44,43,37,41,56,100,74,66,68,80,69,68,60,50,39,42,40,37,34,31,30,42,58,52,47,39,22],"url":"https://www.youtube.com/watch?v=jccQ0nLx_DQ&t=2309s","src":"audio/15.mp3"},{"id":"secret","title":"在悄悄开嗓","source":"成都 · 9 月 12 日","stamp":"39:26","kind":2,"note":"成都场","length":5.8,"waveform":[21,27,26,28,55,63,62,57,74,100,88,88,70,73,65,82,56,75,67,53,71,46,72,58,66,55,39,52,53,53,65,81,92,100,88,81,75,79,78,80,78,61,55,51,50,54,54,62,59,69,70,69,72,67,68,42],"url":"https://www.youtube.com/watch?v=DxIFsfgMP_I&t=2366s","src":"audio/16.mp3"},{"id":"whereto","title":"在哪儿～","source":"成都 · 9 月 12 日","stamp":"39:16","kind":2,"note":"成都场","length":1.83,"waveform":[15,84,93,90,85,73,81,76,91,92,89,81,86,88,87,86,100,96,92,75,82,84,86,85,90,99,91,77,57,64,64,58,54,57,57,55,66,67,57,57,56,59,61,72,61,70,78,79,79,88,85,88,87,74,56,27],"url":"https://www.youtube.com/watch?v=DxIFsfgMP_I&t=2356s","src":"audio/17.mp3"},{"id":"roll-real","title":"黄油蛋卷","source":"会火摸娱社 · 采访","stamp":"00:07","kind":3,"note":"我最近开始吃蛋卷儿了。就是那种黄油蛋卷，很香。","food":0,"length":4.86,"waveform":[57,52,43,51,81,42,70,44,38,39,89,85,62,55,35,31,12,26,12,0,13,61,65,93,86,91,41,17,7,11,14,94,69,95,92,80,68,77,77,67,31,56,59,26,15,32,60,59,18,12,14,18,100,92,67,40],"url":"https://www.bilibili.com/video/BV13cwYeuEMZ/?t=7","src":null},{"id":"cookie-real","title":"巧克力饼干","source":"聊巧克力饼干","stamp":"00:15","kind":3,"note":"半盒巧克力饼干","food":1,"length":2.27,"waveform":[0,80,72,87,100,95,68,74,76,78,65,79,77,78,63,67,67,70,72,78,78,71,75,63,46,58,65,74,76,82,78,90,87,73,72,64,76,78,71,68,58,61,76,74,80,79,82,62,59,70,83,53,78,63,38,8],"url":"https://www.youtube.com/watch?v=RN5gfSr8ujw&t=15s","src":null},{"id":"bun-real","title":"奶油猪","source":"广州美食打卡","stamp":"01:35","kind":3,"note":"食吧","food":2,"length":1.57,"waveform":[2,22,42,41,38,32,38,40,44,100,88,76,78,68,35,32,32,52,48,38,53,45,25,25,25,25,25,29,25,28,25,28,28,26,28,27,30,28,36,33,38,72,88,87,76,65,56,48,48,34,26,26,23,16,12,7],"url":"https://www.youtube.com/watch?v=TCeJmMZL-j0&t=95s","src":null},{"id":"jiao-real","title":"饺子","source":"广州美食打卡","stamp":"01:33","kind":3,"note":"吃啊吃啊","food":3,"length":1.12,"waveform":[0,8,23,24,29,33,42,37,50,39,42,45,51,54,69,81,81,77,80,78,66,40,33,30,34,34,36,37,58,54,66,61,59,67,64,57,57,57,57,56,57,48,37,39,37,55,100,74,73,53,69,62,39,24,20,7],"url":"https://www.youtube.com/watch?v=TCeJmMZL-j0&t=93s","src":null},{"id":"dalian-0517","title":"欢迎大家，登陆，蛋岛！","source":"大连 · 5 月 17 日","stamp":"00:15","kind":0,"note":"大连场 · 5 月 17 日","length":3.59,"waveform":[27,65,62,38,37,34,36,69,69,51,38,77,82,70,43,36,35,34,37,96,67,69,52,75,76,79,68,70,44,39,39,39,34,38,89,92,49,38,85,78,100,74,81,69,49,56,56,47,36,38,30,33,27,25,17,10],"url":"https://www.bilibili.com/video/BV14XLt6vEm4/?t=15","src":"audio/22.mp3"},{"id":"wuxi-1031","title":"欢迎各位，登陆——","source":"无锡 · 10 月 31 日","stamp":"00:11","kind":0,"note":"无锡场 · 全场接喊「蛋岛」","length":6.44,"waveform":[54,60,55,58,92,73,64,65,69,100,81,72,89,73,68,58,54,43,36,30,72,88,83,86,93,94,76,88,84,82,82,76,71,77,79,87,96,92,95,90,88,91,91,91,90,88,87,85,83,79,81,72,73,70,61,35],"url":"https://www.bilibili.com/video/BV1q4xy6XE19/?p=10&t=11","src":"audio/23.mp3"},{"id":"zhengzhou-0426","title":"欢迎大家登陆蛋岛呀！","source":"郑州 · 4 月 26 日","stamp":"00:05","kind":0,"note":"郑州场 · 一口气喊完","length":4.41,"waveform":[42,35,31,30,37,49,79,77,67,63,58,59,65,73,65,55,72,68,52,47,71,59,52,55,57,55,53,59,55,45,60,52,47,62,73,57,71,67,63,55,67,79,76,83,93,90,96,100,94,99,99,96,97,96,81,38],"url":"https://www.bilibili.com/video/BV1bdozBqEC5/?p=11&t=5","src":"audio/24.mp3"},{"id":"dalian-0516","title":"欢迎各位朋友登陆蛋岛","source":"大连 · 5 月 16 日","stamp":"12:15","kind":0,"note":"大连场 · 一起喊","length":5.75,"waveform":[9,10,9,7,10,27,48,43,50,50,55,37,61,60,34,54,52,64,61,45,69,55,41,31,45,48,46,53,27,27,22,42,72,67,64,76,78,71,72,72,77,83,91,93,100,99,92,96,95,94,91,89,89,88,84,43],"url":"https://www.bilibili.com/video/BV1RMLp6FEVz/?p=4&t=735","src":"audio/25.mp3"}],originals=["audio/18.mp3","audio/19.mp3","audio/20.mp3","audio/21.mp3"];
+const files=["images/01.webp","images/02.webp","images/03.webp","images/04.webp","images/05.webp","images/06.webp","images/07.webp","images/08.webp","images/09.webp","images/10.webp","images/11.webp","images/12.webp","images/13.webp","images/14.webp","images/15.webp","images/16.webp","images/17.webp"],catalog=[{"id":"shan-6793663292","title":"还有什么更好的","src":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ec/7e/29/ec7e290a-38e1-0276-6c95-b955771193f8/mzaf_17266007196986583218.plus.aac.p.m4a","link":"https://music.apple.com/us/album/%E8%BF%98%E6%9C%89%E4%BB%80%E4%B9%88%E6%9B%B4%E5%A5%BD%E7%9A%84/6793663290?i=6793663292&uo=4","artwork":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/ec/62/41/ec6241c6-60d0-878b-0c5e-d753d5c57936/4896016827863.jpg/600x600bb.jpg","album":"还有什么更好的 - Single","artist":"单依纯","provider":"Apple Music","preview":true},{"id":"shan-1843080016","title":"纯妹妹","src":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/87/c6/b1/87c6b1d9-565a-62fc-43b4-febb823d81bd/mzaf_6083143462737936764.plus.aac.p.m4a","link":"https://music.apple.com/us/album/%E7%BA%AF%E5%A6%B9%E5%A6%B9/1843079234?i=1843080016&uo=4","artwork":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/fd/4b/1f/fd4b1fd0-36f1-63d8-7403-13bebedf18b5/4896004489745.jpg/600x600bb.jpg","album":"纯妹妹 - Single","artist":"单依纯","provider":"Apple Music","preview":true},{"id":"shan-6793663459","title":"珠玉","src":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/94/58/ac/9458ac61-6b72-2b8c-b4aa-472896bdbfa8/mzaf_879610361207174715.plus.aac.p.m4a","link":"https://music.apple.com/us/album/%E7%8F%A0%E7%8E%89/6793663458?i=6793663459&uo=4","artwork":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/f4/5a/76/f45a7697-493a-b0c9-a8eb-fb8481602a39/4896016827856.jpg/600x600bb.jpg","album":"珠玉 - Single","artist":"单依纯","provider":"Apple Music","preview":true},{"id":"shan-6793663318","title":"有趣","src":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/fa/ce/18/face1834-f0f0-4595-1fc7-e4c5b1959594/mzaf_6840963657776160149.plus.aac.p.m4a","link":"https://music.apple.com/us/album/%E6%9C%89%E8%B6%A3/6793663316?i=6793663318&uo=4","artwork":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/24/38/df/2438df8f-d582-1c9c-7e10-93e1223f822e/4896016827849.jpg/600x600bb.jpg","album":"有趣 - Single","artist":"单依纯","provider":"Apple Music","preview":true},{"id":"shan-6793663243","title":"我管不住我自己","src":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/79/cb/af/79cbaf39-29c0-72c9-fb9a-8568f9af74f2/mzaf_6308321496445332836.plus.aac.p.m4a","link":"https://music.apple.com/us/album/%E6%88%91%E7%AE%A1%E4%B8%8D%E4%BD%8F%E6%88%91%E8%87%AA%E5%B7%B1/6793663242?i=6793663243&uo=4","artwork":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/13/84/d7/1384d7f9-6929-e956-b1e1-8b0b99327f3d/4896016827870.jpg/600x600bb.jpg","album":"我管不住我自己 - Single","artist":"单依纯","provider":"Apple Music","preview":true},{"id":"shan-1843079941","title":"照片","src":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/14/b1/eb/14b1eb00-c492-ad63-17fa-9775dfd54ee0/mzaf_630037197938109710.plus.aac.p.m4a","link":"https://music.apple.com/us/album/%E7%85%A7%E7%89%87/1843079938?i=1843079941&uo=4","artwork":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/bb/cc/ba/bbccba40-9817-71ca-a28c-91637b6ce4fa/4896004489790.jpg/600x600bb.jpg","album":"照片 - Single","artist":"单依纯","provider":"Apple Music","preview":true},{"id":"shan-1843081452","title":"空耳","src":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/30/8c/24/308c2437-adf3-d9a5-9932-404d6523b556/mzaf_17614534500731136623.plus.aac.p.m4a","link":"https://music.apple.com/us/album/%E7%A9%BA%E8%80%B3/1843081451?i=1843081452&uo=4","artwork":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/ce/10/77/ce10777a-4f5c-7321-0d0b-af82ffb3a3a7/4896004489684.jpg/600x600bb.jpg","album":"勇敢额度","artist":"单依纯","provider":"Apple Music","preview":true},{"id":"shan-1864543217","title":"还你茉莉","src":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/28/c9/51/28c951ee-049e-3792-2bf4-14977067c93f/mzaf_12863887917617937682.plus.aac.p.m4a","link":"https://music.apple.com/us/album/%E8%BF%98%E4%BD%A0%E8%8C%89%E8%8E%89/1864543075?i=1864543217&uo=4","artwork":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/66/a5/ad/66a5ad30-4106-a2e5-3400-54983e51bfdf/4896004765894.jpg/600x600bb.jpg","album":"纯妹妹","artist":"单依纯","provider":"Apple Music","preview":true},{"id":"shan-1864543213","title":"我表示理解","src":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/4d/b4/ee/4db4ee87-b54c-addd-81ae-f78237cf8341/mzaf_3409262964792379010.plus.aac.p.m4a","link":"https://music.apple.com/us/album/%E6%88%91%E8%A1%A8%E7%A4%BA%E7%90%86%E8%A7%A3/1864543075?i=1864543213&uo=4","artwork":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/66/a5/ad/66a5ad30-4106-a2e5-3400-54983e51bfdf/4896004765894.jpg/600x600bb.jpg","album":"纯妹妹","artist":"单依纯","provider":"Apple Music","preview":true},{"id":"shan-1864543218","title":"多少的光阴","src":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0c/bd/c6/0cbdc6f6-a727-1c02-adf9-2294dfcd8d72/mzaf_6505494885105555620.plus.aac.p.m4a","link":"https://music.apple.com/us/album/%E5%A4%9A%E5%B0%91%E7%9A%84%E5%85%89%E9%98%B4/1864543075?i=1864543218&uo=4","artwork":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/66/a5/ad/66a5ad30-4106-a2e5-3400-54983e51bfdf/4896004765894.jpg/600x600bb.jpg","album":"纯妹妹","artist":"单依纯","provider":"Apple Music","preview":true},{"id":"shan-1864543203","title":"向日葵朝着夜","src":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/2c/0f/39/2c0f39e0-6d40-8fe6-c149-ac69e92e4725/mzaf_3939761767676785307.plus.aac.p.m4a","link":"https://music.apple.com/us/album/%E5%90%91%E6%97%A5%E8%91%B5%E6%9C%9D%E7%9D%80%E5%A4%9C/1864543075?i=1864543203&uo=4","artwork":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/66/a5/ad/66a5ad30-4106-a2e5-3400-54983e51bfdf/4896004765894.jpg/600x600bb.jpg","album":"纯妹妹","artist":"单依纯","provider":"Apple Music","preview":true},{"id":"shan-1864543209","title":"假如我们还爱着","src":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/21/8d/f4/218df4ec-7a7d-697c-d50b-c30f2cdfa0f6/mzaf_17835943194769182851.plus.aac.p.m4a","link":"https://music.apple.com/us/album/%E5%81%87%E5%A6%82%E6%88%91%E4%BB%AC%E8%BF%98%E7%88%B1%E7%9D%80/1864543075?i=1864543209&uo=4","artwork":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/66/a5/ad/66a5ad30-4106-a2e5-3400-54983e51bfdf/4896004765894.jpg/600x600bb.jpg","album":"纯妹妹","artist":"单依纯","provider":"Apple Music","preview":true},{"id":"shan-1697113448","title":"想你时风起 (电视剧《我的人间烟火》回忆主题曲)","src":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/26/6d/d0/266dd050-3ac9-5048-2ee7-12fe4b97e79d/mzaf_15637666342140675736.plus.aac.p.m4a","link":"https://music.apple.com/us/album/%E6%83%B3%E4%BD%A0%E6%97%B6%E9%A3%8E%E8%B5%B7-%E7%94%B5%E8%A7%86%E5%89%A7-%E6%88%91%E7%9A%84%E4%BA%BA%E9%97%B4%E7%83%9F%E7%81%AB-%E5%9B%9E%E5%BF%86%E4%B8%BB%E9%A2%98%E6%9B%B2/1697113439?i=1697113448&uo=4","artwork":"https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/f6/8b/ea/f68bea2b-c11d-50ae-14c2-5f83323d4513/cover.jpg/600x600bb.jpg","album":"想你时风起 (电视剧《我的人间烟火》回忆主题曲) - Single","artist":"单依纯","provider":"Apple Music","preview":true},{"id":"shan-1888556667","title":"光波","src":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f8/5f/d4/f85fd409-d025-0dfd-c376-a57bc0d6ca16/mzaf_10612873344544581038.plus.aac.p.m4a","link":"https://music.apple.com/us/album/%E5%85%89%E6%B3%A2/1888556666?i=1888556667&uo=4","artwork":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/41/56/de/4156deb8-11cf-ccfb-93a0-87fac69acec2/4896016213215.jpg/600x600bb.jpg","album":"光波 - Single","artist":"单依纯","provider":"Apple Music","preview":true},{"id":"shan-1601955488","title":"永不失联的爱 (Live)","src":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/3d/f1/db/3df1db28-4210-2a4a-ce40-3e6bdc82c831/mzaf_13360344271886159511.plus.aac.p.m4a","link":"https://music.apple.com/us/album/%E6%B0%B8%E4%B8%8D%E5%A4%B1%E8%81%94%E7%9A%84%E7%88%B1-live/1601954975?i=1601955488&uo=4","artwork":"https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/97/ba/c3/97bac371-f977-3afb-1cb6-bb449ecf16ed/4894859299274.jpg/600x600bb.jpg","album":"2020中国好声音第3期 (Live)","artist":"单依纯","provider":"Apple Music","preview":true}],voices=[{"id":"chirp-haha","title":"一口气笑三声","source":"广州美食打卡","stamp":"02:10","kind":1,"note":"哈哈哈","length":0.76,"waveform":[0,3,18,32,42,47,41,44,44,35,43,48,59,60,67,100,91,67,51,57,51,46,52,48,52,46,45,34,57,72,84,79,88,98,67,53,48,58,46,48,51,37,43,43,55,89,85,83,85,70,51,42,30,22,12,3],"url":"https://www.youtube.com/watch?v=TCeJmMZL-j0&t=130s","src":"audio/06.mp3"},{"id":"chirp-yum","title":"嗯～","source":"广州美食打卡","stamp":"02:49","kind":1,"note":"嗯～","length":1.1,"waveform":[0,16,39,56,57,59,52,55,60,70,71,60,75,72,71,76,74,84,84,93,98,89,100,88,66,64,65,65,84,83,88,80,72,65,68,57,54,45,42,45,46,38,43,38,39,34,36,32,35,38,34,30,25,18,12,7],"url":"https://www.youtube.com/watch?v=TCeJmMZL-j0&t=169s","src":"audio/07.mp3"},{"id":"chirp-giggle","title":"可是……噗","source":"广州美食打卡","stamp":"00:13","kind":1,"note":"可是……","length":1.52,"waveform":[1,24,48,67,75,95,100,81,81,58,60,64,53,52,63,69,73,77,83,75,68,64,59,54,54,45,46,52,46,49,45,46,50,54,60,63,59,54,60,53,53,58,56,61,53,60,58,48,52,54,57,46,36,35,22,9],"url":"https://www.youtube.com/watch?v=TCeJmMZL-j0&t=13s","src":"audio/08.mp3"},{"id":"huha","title":"噢吼吼","source":"厦门 · 6 月 13 日","stamp":"39:10","kind":1,"note":"噢吼吼","length":1.12,"waveform":[0,8,31,40,35,33,39,47,41,35,36,36,42,62,76,93,76,54,41,43,41,44,37,43,86,100,96,77,47,45,44,41,40,40,49,47,41,44,49,44,40,40,45,46,48,50,44,48,50,49,44,35,35,25,19,11],"url":"https://www.youtube.com/watch?v=89d-2mmjdwU&t=2350s","src":"audio/09.mp3"},{"id":"chirp-wow","title":"哇塞！","source":"广州美食打卡","stamp":"00:52","kind":1,"note":"哇塞！","length":1.12,"waveform":[0,18,46,64,57,49,50,49,52,58,52,43,51,46,58,69,70,58,54,57,64,71,64,73,79,72,69,98,83,89,81,75,98,100,74,63,52,61,52,59,66,75,75,74,74,60,66,54,62,63,77,66,45,35,25,2],"url":"https://www.youtube.com/watch?v=TCeJmMZL-j0&t=52s","src":"audio/10.mp3"},{"id":"laugh-sh","title":"笑出小气音","source":"上海 · 7 月 17 日","stamp":"38:27","kind":1,"note":"嘿嘿","length":1.63,"waveform":[0,49,86,92,100,84,76,89,81,81,71,80,76,82,61,74,73,76,75,72,72,63,65,57,65,49,56,62,53,58,50,47,45,42,41,39,44,43,40,36,74,69,67,43,54,51,47,56,61,38,38,45,37,33,19,11],"url":"https://www.youtube.com/watch?v=jccQ0nLx_DQ&t=2307s","src":"audio/11.mp3"},{"id":"chirp-sigh","title":"啊～","source":"广州美食打卡","stamp":"03:50","kind":1,"note":"啊～","length":0.89,"waveform":[0,18,54,82,100,100,95,100,94,87,81,72,64,69,71,74,72,71,70,68,57,44,51,61,68,58,45,42,48,44,46,49,43,34,34,36,33,28,30,29,28,32,34,28,25,32,29,22,27,30,26,28,19,15,8,1],"url":"https://www.youtube.com/watch?v=TCeJmMZL-j0&t=230s","src":"audio/12.mp3"},{"id":"win","title":"我肯定不会输的","source":"上海 · 7 月 17 日","stamp":"38:14","kind":1,"note":"不会输的～","length":2.16,"waveform":[45,79,67,60,69,87,75,64,59,53,59,58,58,59,66,69,65,63,61,57,64,68,69,100,79,96,84,93,84,85,81,90,84,87,70,79,59,70,71,75,91,75,71,80,67,76,76,77,75,86,79,95,87,97,77,47],"url":"https://www.youtube.com/watch?v=jccQ0nLx_DQ&t=2294s","src":"audio/13.mp3"},{"id":"milk","title":"成都话喊纯牛奶","source":"成都 · 9 月 12 日","stamp":"39:08","kind":1,"note":"纯牛奶～","length":2.64,"waveform":[22,69,67,61,61,67,56,54,50,52,47,43,42,53,72,59,54,47,44,50,54,56,69,95,89,100,93,90,43,46,67,89,74,68,61,62,46,44,40,37,36,34,32,27,25,26,23,23,21,23,27,41,39,39,31,14],"url":"https://www.youtube.com/watch?v=DxIFsfgMP_I&t=2348s","src":"audio/14.mp3"},{"id":"happy-sh","title":"你们开心吗今天？","source":"上海 · 7 月 17 日","stamp":"38:29","kind":2,"note":"上海场","length":2.47,"waveform":[8,24,29,30,38,54,69,58,35,89,74,76,65,46,42,53,66,54,46,39,91,82,69,61,57,66,75,51,40,44,43,37,41,56,100,74,66,68,80,69,68,60,50,39,42,40,37,34,31,30,42,58,52,47,39,22],"url":"https://www.youtube.com/watch?v=jccQ0nLx_DQ&t=2309s","src":"audio/15.mp3"},{"id":"secret","title":"在悄悄开嗓","source":"成都 · 9 月 12 日","stamp":"39:26","kind":2,"note":"成都场","length":5.8,"waveform":[21,27,26,28,55,63,62,57,74,100,88,88,70,73,65,82,56,75,67,53,71,46,72,58,66,55,39,52,53,53,65,81,92,100,88,81,75,79,78,80,78,61,55,51,50,54,54,62,59,69,70,69,72,67,68,42],"url":"https://www.youtube.com/watch?v=DxIFsfgMP_I&t=2366s","src":"audio/16.mp3"},{"id":"whereto","title":"在哪儿～","source":"成都 · 9 月 12 日","stamp":"39:16","kind":2,"note":"成都场","length":1.83,"waveform":[15,84,93,90,85,73,81,76,91,92,89,81,86,88,87,86,100,96,92,75,82,84,86,85,90,99,91,77,57,64,64,58,54,57,57,55,66,67,57,57,56,59,61,72,61,70,78,79,79,88,85,88,87,74,56,27],"url":"https://www.youtube.com/watch?v=DxIFsfgMP_I&t=2356s","src":"audio/17.mp3"},{"id":"roll-real","title":"黄油蛋卷","source":"会火摸娱社 · 采访","stamp":"00:07","kind":3,"note":"我最近开始吃蛋卷儿了。就是那种黄油蛋卷，很香。","food":0,"length":4.86,"waveform":[57,52,43,51,81,42,70,44,38,39,89,85,62,55,35,31,12,26,12,0,13,61,65,93,86,91,41,17,7,11,14,94,69,95,92,80,68,77,77,67,31,56,59,26,15,32,60,59,18,12,14,18,100,92,67,40],"url":"https://www.bilibili.com/video/BV13cwYeuEMZ/?t=7","src":null},{"id":"cookie-real","title":"巧克力饼干","source":"聊巧克力饼干","stamp":"00:15","kind":3,"note":"半盒巧克力饼干","food":1,"length":2.27,"waveform":[0,80,72,87,100,95,68,74,76,78,65,79,77,78,63,67,67,70,72,78,78,71,75,63,46,58,65,74,76,82,78,90,87,73,72,64,76,78,71,68,58,61,76,74,80,79,82,62,59,70,83,53,78,63,38,8],"url":"https://www.youtube.com/watch?v=RN5gfSr8ujw&t=15s","src":null},{"id":"bun-real","title":"奶油猪","source":"广州美食打卡","stamp":"01:35","kind":3,"note":"食吧","food":2,"length":1.57,"waveform":[2,22,42,41,38,32,38,40,44,100,88,76,78,68,35,32,32,52,48,38,53,45,25,25,25,25,25,29,25,28,25,28,28,26,28,27,30,28,36,33,38,72,88,87,76,65,56,48,48,34,26,26,23,16,12,7],"url":"https://www.youtube.com/watch?v=TCeJmMZL-j0&t=95s","src":null},{"id":"jiao-real","title":"饺子","source":"广州美食打卡","stamp":"01:33","kind":3,"note":"吃啊吃啊","food":3,"length":1.12,"waveform":[0,8,23,24,29,33,42,37,50,39,42,45,51,54,69,81,81,77,80,78,66,40,33,30,34,34,36,37,58,54,66,61,59,67,64,57,57,57,57,56,57,48,37,39,37,55,100,74,73,53,69,62,39,24,20,7],"url":"https://www.youtube.com/watch?v=TCeJmMZL-j0&t=93s","src":null},{"id":"dalian-0517","title":"欢迎大家，登陆，蛋岛！","source":"大连 · 5 月 17 日","stamp":"00:15","kind":0,"note":"大连场 · 5 月 17 日","length":3.59,"waveform":[27,65,62,38,37,34,36,69,69,51,38,77,82,70,43,36,35,34,37,96,67,69,52,75,76,79,68,70,44,39,39,39,34,38,89,92,49,38,85,78,100,74,81,69,49,56,56,47,36,38,30,33,27,25,17,10],"url":"https://www.bilibili.com/video/BV14XLt6vEm4/?t=15","src":"audio/22.mp3"}],originals=["audio/18.mp3","audio/19.mp3","audio/20.mp3","audio/21.mp3"];
 // Positions are local CSS pixels, measured at the centre of the character's feet.
 function createMotion(stage, getHeight, onEvent = () => {}, getArea = () => null, onPick = () => false) {
   const state = {x:0, y:0, dir:1, mode:'idle', phase:0, time:0, vx:0, vy:0, ground:0};
@@ -3264,8 +3264,7 @@ function mixSong(){
 function clipState(j,on){
  if(j.live===on)return;
  j.live=on;mixSong();
- if(j.media===echoAudio&&$('sound-card').open){if(on)$('sound-result').textContent='正在试播欢迎声，听听看…';}
- else if(j.media===echoAudio){
+ if(j.media===echoAudio){
   $('tinySounds').classList.toggle('live',on);
   if(on){voiceProblem='';if(!j.began)onArrivalPlaying()}
   if($('tin').open)updateTin()
@@ -3313,7 +3312,15 @@ function playClip(m,path,lead,done,failed){
    endClip(m);
    const interrupted=err?.name==='NotAllowedError'||err?.name==='AbortError';
    if(useBuffer){
-    alternate=false;outputMode();toast('备用播放暂时不可用，已切回系统播放')
+    alternate=false
+   }
+   // Recover a failed embedded recording without putting technical controls on the map.
+   if(!useBuffer&&!j.began&&!retry&&!interrupted&&voiceBytes.has(pack)&&(window.AudioContext||window.webkitAudioContext)){
+    alternate=true;begin(embedded,true,true);return
+   }
+   if(!j.began&&useBuffer&&retry&&!interrupted&&src!==path){
+    if(lead)speechLead=0;
+    begin(path,false,true);return
    }
    if(!j.began&&!retry&&(useBuffer||!interrupted)){
     if(useBuffer||fallback!==src||path!==src){
@@ -3377,41 +3384,16 @@ function startPlateSound(path,token){
 }
 
 
-function outputMode(){
- $('sound-normal').setAttribute('aria-pressed',String(!alternate));
- $('sound-other').setAttribute('aria-pressed',String(alternate));
- $('island-sound').title=alternate?'试音 · 备用播放':'试音 · 系统播放'
-}
-function soundTrial(mode){
- if(room===3&&eaten>=-10){endBite();hint()}
- stopEcho();player.pause();clearSong();hideArrival();
- const panel=$('sound-card');
- if(!panel.open)panel.showModal();
- alternate=mode;routeUnavailable=false;outputMode();
- const result=$('sound-result');
- result.textContent='正在准备欢迎声…';
- const path=voices[introIndex>=0?introIndex:firstGreeting].src||'audio/22.mp3';
- playClip(echoAudio,path,false,()=>{
-  result.textContent='欢迎声结束。没听见的话，换一种方式试试。'
- },()=>{result.textContent='这次没播出来，点下方按钮再试一次。'})
-}
+
 function setupSound(){
- monitorSong();outputMode();
- $('island-sound').onclick=e=>{e.stopPropagation();soundTrial(alternate)};
- $('sound-normal').onclick=()=>soundTrial(false);
- $('sound-other').onclick=()=>soundTrial(true);
- $('sound-other').hidden=!(window.AudioContext||window.webkitAudioContext);
- $('sound-card').addEventListener('close',()=>{if(!$('sound-card').open)endClip(echoAudio)});
- if(islandWeChat)$('sound-tip').textContent='仍然听不到？播放时按音量＋，在控制中心查看声音输出。也可以把网址复制到 Safari 打开。';
+ monitorSong();
  const recover=()=>{
   if(document.hidden)return;
   requestPlayback();
   if(songRequest&&(player.paused||player.error))clearSong();
-  if($('sound-card').open&&!clipJob)$('sound-result').textContent='点下方任一项，重新听欢迎声。'
  };
  const leave=()=>{
   if(clipJob?.media===speech)endBite();
-  if($('sound-card').open)endClip(echoAudio);
   if(songRequest&&!songLive){player.pause();clearSong()}
   if(player!==systemSong){player.pause();clearSong()}
   if(voiceContext?.state==='running')voiceContext.suspend().catch(()=>{})
@@ -3421,7 +3403,6 @@ function setupSound(){
  document.addEventListener('WeixinJSBridgeReady',recover);
  document.addEventListener('visibilitychange',()=>document.hidden?leave():recover());
 }
-
 
 const systemSong=inlineAudio(),speech=inlineAudio();let player=systemSong;
 let db,songs=[],localClips=[],trackIndex=0,playing=false,beat=0,spin=0,playingURL='',clipURL='',toastTimer;
@@ -3949,7 +3930,7 @@ function refreshOpening(){
  const el=$('openingCheckbox');
  $('openingChoice').hidden=voices[whichBit].kind!==0;
  el.checked=introIndex===whichBit;
- el.title=el.checked?'取消进岛时的欢迎声':'下次打开蛋岛时，先听这一声';
+ el.title=el.checked?'取消进岛时的欢迎声':'进岛时播放欢迎声';
  el.setAttribute('aria-label',el.title);
 }
 function hideArrival(){
@@ -3982,7 +3963,7 @@ function setupArrival(){
  tip.onclick=()=>{if(bitMode==='arrival')stopEcho();startDay();stage.focus({preventScroll:true})};
  // A first tap on the scenery also works. The avatar, outfits and player keep their own actions.
  stage.addEventListener('click',e=>{
-   if(tip.hidden||e.target.closest('#arrive,#island-sound,#island-health,#room-load')||room!==4||plain||bitInPlay>=0)return;
+   if(tip.hidden||e.target.closest('#arrive,#island-health,#room-load')||room!==4||plain||bitInPlay>=0)return;
    if(mot.state.mode==='drop'||mot.state.mode==='held')return;
    startDay()
  });
@@ -4331,7 +4312,7 @@ function enter(i){
  }
 }
 function show(on=true){
- plain=!on;scene.hidden=plain;$('island-sound').hidden=plain;connectionStatus();
+ plain=!on;scene.hidden=plain;connectionStatus();
  if(plain){hideArrival();stopEcho();cancelSharing();if(room===4)landing=doorway(mot.state);trip=null;swap=null;if(room===3)endBite();mot.place(mot.state.x,mot.state.ground)}
  hint()
 }
@@ -4412,14 +4393,14 @@ function frame(now){
 async function init(loaded){
  art=loaded;for(const id of backdrops)mountArt(id)
  if(document.fonts?.load)document.fonts.load('500 18px IslandHand','依依蛋岛').then(()=>signSprites.clear()).catch(()=>{});
- db=await openIslandStore();audioSetup();supperSetup();soundSetup();
- try{await reloadSongs();refreshShows().catch(()=>console.warn('Memory wall unavailable'))}catch(error){
-  console.warn('Using temporary library',error.name);
-  db=await openIslandStore(true);await reloadSongs();await refreshShows()
- }
+ songs=defaults.slice();
+ audioSetup();supperSetup();soundSetup();
+ trackLabel();syncPlay();progress();renderLibrary();
+ reloadSongs().catch(()=>console.warn('Library unavailable'));
+ refreshShows().catch(()=>console.warn('Memory wall unavailable'));
  size();wardrobe(3);
  stage.addEventListener('pointerdown',ev=>{
-  if(!document.body.classList.contains('ready')||ev.target.closest('#arrive,#island-health,#room-load,#island-sound')){ev.stopImmediatePropagation();return}
+  if(!document.body.classList.contains('ready')||ev.target.closest('#arrive,#island-health,#room-load')){ev.stopImmediatePropagation();return}
   if(!ev.isPrimary||ev.button>0)return;
   const {x,y}=scenePoint(ev);
   const obj=hit(x/W,y/H);
@@ -4463,9 +4444,12 @@ async function init(loaded){
  curtain.classList.add('done');
  window.islandTick(100);
  // Let the full bar paint. Draw the actor and labels before exposing the first frame.
- await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+ await new Promise(resolve=>{
+  const timer=setTimeout(resolve,240);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{clearTimeout(timer);resolve()}))
+ });
  size();frame(performance.now());
- $('island-preview').remove();
+
  curtain.hidden=true;
  document.body.classList.add('ready');
  setupArrival();
@@ -4484,14 +4468,15 @@ function deadline(job,ms) {
  const slow=new Promise((_,reject)=>{token=setTimeout(()=>reject(new Error('Timeout')),ms)});
  return Promise.race([job,slow]).finally(()=>clearTimeout(token))
 }
-const islandClipSizes={"audio/01.mp3":91576,"audio/02.mp3":95652,"audio/03.mp3":53333,"audio/04.mp3":84158,"audio/05.mp3":235146,"audio/06.mp3":15195,"audio/07.mp3":21987,"audio/08.mp3":30346,"audio/09.mp3":23554,"audio/10.mp3":22509,"audio/11.mp3":34003,"audio/12.mp3":17807,"audio/13.mp3":44452,"audio/14.mp3":54378,"audio/15.mp3":50721,"audio/16.mp3":117595,"audio/17.mp3":38182,"audio/18.mp3":117907,"audio/19.mp3":45497,"audio/20.mp3":31391,"audio/21.mp3":22509,"audio/22.mp3":73186,"audio/23.mp3":104114,"audio/24.mp3":71514,"audio/25.mp3":93247};
+const islandClipSizes={"audio/06.mp3":15195,"audio/07.mp3":21987,"audio/08.mp3":30346,"audio/09.mp3":23554,"audio/10.mp3":22509,"audio/11.mp3":34003,"audio/12.mp3":17807,"audio/13.mp3":44452,"audio/14.mp3":54378,"audio/15.mp3":50721,"audio/16.mp3":117595,"audio/17.mp3":38182,"audio/18.mp3":117907,"audio/19.mp3":45497,"audio/20.mp3":31391,"audio/21.mp3":22509,"audio/22.mp3":73186};
 // Ordinary network access is sufficient. Storage, workers and navigator.onLine are optional.
 const rescue=$('island-health');
 let lastVoice=Date.now(), received=-1;
 let checkLater=0, voiceBusy=false, recoveryAt=0;
 const voiceFetches=new Set();
 function cachedAudioPath(v){return v.src||originals[v.food]}
-function availableCount(){return voices.reduce((n,v)=>n+Number(islandVoiceBank.has(cachedAudioPath(v))),0)}
+const firstVoices=voices.filter(v=>v.kind===1||v.kind===3||v.id==='dalian-0517');
+function availableCount(){return firstVoices.reduce((n,v)=>n+Number(islandVoiceBank.has(cachedAudioPath(v))),0)}
 function scheduleStatus(ms){
  clearTimeout(checkLater);
  if(ms)checkLater=setTimeout(connectionStatus,ms)
@@ -4500,10 +4485,10 @@ function connectionStatus(){
  if(!rescue||!document.body.classList.contains('ready'))return;
  const now=Date.now(),n=availableCount();
  if(received!==n){received=n;lastVoice=now}
- const needsWork=n<voices.length;
+ const needsWork=n<firstVoices.length;
  const lost=navigator.onLine===false;
  const canRetry=lost||now-lastVoice>4800;
- const label=needsWork?'原声 '+n+'/'+voices.length+(canRetry?(lost?' · 等联网':' · 轻点重试'):''):'';
+ const label=needsWork?'原声 '+n+'/'+firstVoices.length+(canRetry?(lost?' · 等联网':' · 轻点重试'):''):'';
  if(rescue.textContent!==label)rescue.textContent=label;
  rescue.hidden=plain||!needsWork||!canRetry;
  rescue.setAttribute('aria-label',label+'。点击重试加载');
@@ -4512,12 +4497,12 @@ function connectionStatus(){
  if(needsWork&&now-lastVoice>=4600&&!lost&&!voiceBusy&&now>=recoveryAt)restoreClips();
 }
 async function restoreClips(){
- if(voiceBusy||availableCount()===voices.length)return;
+ if(voiceBusy||availableCount()===firstVoices.length)return;
  voiceBusy=true;recoveryAt=Date.now()+30000;
  // Use a single small, same-origin request at a time only after the stream stalls.
  let failures=0;
  try{
-  for(const v of voices){
+  for(const v of firstVoices){
    const path=cachedAudioPath(v);
    if(islandVoiceBank.has(path)||voiceFetches.has(path))continue;
    if(failures>=2||document.hidden)break;
@@ -4575,17 +4560,19 @@ function guardStart(){
  connectionStatus()
 }
 
+
 const gallery=window.islandGallery,highRes=gallery.decoded;
 // Each set includes its background and every local foreground used by its activities.
 const roomPictures=[[3,12,13,14,15,16],[4,6],[5,9,0,1,2,8],[10]];
 const passage=$('room-load'),again=$('room-retry');
 let journey=null;
-function mountArt(i){
+function mountArt(i,previous){
  const im=art[i];
  if(!im)return;
  if(backdrops.includes(i)&&!im.isConnected){
-  im.alt='';im.draggable=false;im.hidden=true;
-  stage.insertBefore(im,scene)
+  im.alt='';im.draggable=false;
+  im.hidden=previous?.isConnected?previous.hidden:true;
+  if(previous?.isConnected)previous.replaceWith(im);else stage.insertBefore(im,scene)
  }
  if((i===12||i===13)&&$('shelf').open){
   const entry=catalog[i-12];
@@ -4640,23 +4627,26 @@ function stopTrip(){
 async function startIsland(){
  gallery.code(8);
  if(files.length!==gallery.manifest.length||!files.every((path,i)=>path===gallery.manifest[i][0]))throw Error('Image list mismatch');
+ const libraryReady=openIslandStore();
  const initial=await gallery.loaded;
- window.islandSplash(true);
- if(!highRes.has(11)||!highRes.has(7))throw Error('Incomplete map');
+ window.islandSplash();
+ if(!initial[11]||!initial[7])throw Error('Incomplete map');
  window.islandTick(99);
- // Keep the poster until the first full-size map and character frame are both ready.
- const lettering=document.fonts?.load?.('500 18px IslandHand','依依蛋岛');
- if(lettering)await deadline(lettering,900).catch(()=>{});
- gallery.onImage=mountArt;
+
  again.onclick=e=>{e.stopPropagation();gallery.resume()};
  $('room-stop').onclick=e=>{e.stopPropagation();stopTrip()};
+ db=await libraryReady;
+ gallery.onImage=mountArt;
  await init(initial);
+ window.islandSplash(true);
  guardStart()
 }
 startIsland().catch(err=>{
  console.warn('Island startup',err.name,err.message);
  window.islandRetry?.(true)
 });
+
+
 
 // A finger can release over the new dialog. Don't let its synthetic click hit a second control.
 {

@@ -21,22 +21,22 @@ const HASH = {
   "images/15.webp": "f1168c98646b0be3b392a34f66b1309f4589f29d2399654804cb2670e825aa8c",
   "images/16.webp": "14eee9318c554b1a11ce8b6db7469be87f856e4923f5facf6aeded50df6b09cb",
   "images/17.webp": "ee1367e96c9f2ea4b7a1f7435708ae56ca905174d58e37ed15f1aa39ed2ca060",
-  "index.html": "87fa80bfbad595147457b48087eb8f1925b3253bf82a8d3859c04f2b28762895",
+  "index.html": "004a129f4f367cee2f3f715449502f7a1fcae2dd90906f90e317ae9131e0c6a1",
   "island.woff2": "8cec528a6d9790887c33e06af71234e9a31e405050be6ef01927826aea7a6d40"
 };
 const PREFIX = 'yiyi-egg:' + ROOT.pathname + ':';
-const NAME = PREFIX + '9-' + HASH['index.html'].slice(0,14);
+const NAME = PREFIX + '10-' + HASH['index.html'].slice(0,14);
 const urlOf = path => new URL(path,ROOT).href;
 const HOME = urlOf('index.html');
 const pending = new Map();
 function homeURL(u) {
   return u.origin === ROOT.origin && [ROOT.pathname, ROOT.pathname+'index.html'].includes(u.pathname) &&
-    [...u.searchParams].every(([k,v])=> /^(v|again|hd|rooms|sound)$/.test(k)&&/^\d{1,16}$/.test(v)||
+    [...u.searchParams].every(([k,v])=> /^(v|again|hd|rooms|sound|enter)$/.test(k)&&/^\d{1,16}$/.test(v)||
        /^(from|isappinstalled|scene|subscene|utm_(?:source|medium|campaign|term|content))$/.test(k)&&v.length<=128);
 }
 function cleanHome(u){
   const url=new URL(u.pathname,ROOT);
-  for(const key of ['v','again','hd','rooms','sound'])if(u.searchParams.has(key))url.searchParams.set(key,u.searchParams.get(key));
+  for(const key of ['v','again','hd','rooms','sound','enter'])if(u.searchParams.has(key))url.searchParams.set(key,u.searchParams.get(key));
   return url.href;
 }
 async function valid(path,res){
@@ -113,7 +113,7 @@ self.addEventListener('fetch',e=>{
       const saved=await cached('index.html');
       if(!saved)return fetch(req);
       const v=u.searchParams.get('v');
-      if((!v||Number(v)<=9)&&!u.searchParams.has('again')&&req.cache!=='reload')return saved;
+      if((!v||Number(v)<=10)&&!u.searchParams.has('again')&&req.cache!=='reload')return saved;
       // Explicit reloads and new version links can update immediately; recover
       // from a broken connection without replacing a good page by a prefix.
       try{
