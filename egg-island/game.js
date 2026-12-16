@@ -2507,7 +2507,7 @@ function recordRoom(){
 }
 async function loadCovers(list){
  const decoded=await Promise.all(list.filter(s=>s.cover instanceof Blob).map(async s=>{
- const url=URL.createObjectURL(s.cover);try{const img=new Image();img.src=url;await img.decode();return [s.id,img]}catch{return null}finally{URL.revokeObjectURL(url)}
+ const url=URL.createObjectURL(s.cover);try{const img=new Image();img.src=url;await deadline(img.decode(),2500);return [s.id,img]}catch{return null}finally{URL.revokeObjectURL(url)}
  }));
  coversReady=new Map(decoded.filter(Boolean))
 }
@@ -4075,7 +4075,7 @@ async function init(loaded){
  art=loaded;for(const id of backdrops){let a=art[id];a.alt='';a.draggable=false;a.hidden=true;stage.insertBefore(a,scene)}
  if(document.fonts?.load)document.fonts.load('500 18px IslandHand','依依蛋岛').then(()=>signSprites.clear()).catch(()=>{});
  db=await openIslandStore();audioSetup();supperSetup();soundSetup();
- try{await reloadSongs();await refreshShows()}catch(error){
+ try{await reloadSongs();refreshShows().catch(()=>console.warn('Memory wall unavailable'))}catch(error){
   console.warn('Using temporary library',error.name);
   db=await openIslandStore(true);await reloadSongs();await refreshShows()
  }
@@ -4165,89 +4165,87 @@ function upgradePicture(i,pic){
   if(i>=14&&$('photoBook').open&&$('snapTitle').textContent===snapshots[i-14].title)showSnap(i-14)
  }
 }
-const highRes=new Set([7,11]), inFlight=new Set(), retryAfter=new Map();
-const incoming=new Set([3,4,5,10]);
+const highRes=new Set(), inFlight=new Map(), retryAfter=new Map();
 let retryTimer;
-// Each room follows the playable map in the same HTTP response. If the stream
-// is interrupted, use the ordinary WebP URL when entering that room instead.
-async function takeRoom(i,element){
- const source=element.textContent;
- element.remove();
- try{
-  const pic=await readPicture(source);
-  if(art)upgradePicture(i,pic);
-  else beforeStart.set(i,pic);
-  highRes.add(i);
- }catch{
-  if(art&&backdrops[room]===i)setTimeout(()=>upgrade(i),0)
- }finally{incoming.delete(i)}
-}
-const beforeStart=new Map();
-function checkRoomStream(){
- if(!incoming.size)return;
- incoming.clear();
- upgradeHere()
-}
-async function upgrade(i){
- if(highRes.has(i)||incoming.has(i)||inFlight.has(i)||navigator.onLine===false||Date.now()<(retryAfter.get(i)||0))return;
- inFlight.add(i);
- try{
+const detailGroups=[[3,12,13,14,15,16],[4,6],[5,9,1,0,2,8],[10],[11,7]];
+const costumes=[0,1,2,7,8];
+function upgrade(i){
+ if(inFlight.has(i))return inFlight.get(i);
+ if(highRes.has(i)||navigator.onLine===false||Date.now()<(retryAfter.get(i)||0))return Promise.resolve();
+ const work=(async()=>{
   for(let attempt=0;attempt<2;attempt++){
    try{
-    const im=await readPicture(files[i]+(attempt?'?retry=1':''));
-    upgradePicture(i,im);highRes.add(i);return
+    const im=await readPicture(files[i]+(attempt?'?retry=1':''),30000);
+    upgradePicture(i,im);highRes.add(i);retryAfter.delete(i);return
    }catch(err){
-    if(!attempt)await new Promise(r=>setTimeout(r,600))
+    if(!attempt)await new Promise(r=>setTimeout(r,900))
    }
   }
   const again=retryAfter.has(i);
   retryAfter.set(i,Date.now()+20000);
   if(!again){clearTimeout(retryTimer);retryTimer=setTimeout(upgradeHere,20200)}
- }finally{inFlight.delete(i)}
+ })().finally(()=>inFlight.delete(i));
+ inFlight.set(i,work);
+ return work
 }
-const detailGroups=[[3,12,13,14,15,16],[4,6],[5,9,1,0,2,8],[10],[11,7]];
 function sharpen(i){
- const queue=detailGroups[i].filter(n=>!highRes.has(n)&&!inFlight.has(n));
+ const queue=detailGroups[i].filter(n=>!highRes.has(n));
  async function next(){
   while(queue.length&&room===i)await upgrade(queue.shift())
  }
- next();next()
+ return Promise.all([next(),next()])
 }
 function upgradeHere(){
  if(!art||!document.body.classList.contains('ready'))return;
- sharpen(room);
- if(look!==3)upgrade([0,1,2,7,8][look])
+ const current=sharpen(room);
+ upgrade(costumes[look]);
+ return current
+}
+// Room art is optional. Load one room ahead at a time, only after the
+// map & singer are crisp. Visits and music always have priority.
+async function warmRooms(){
+ const net=navigator.connection;
+ if(net&&(net.saveData||/2g/.test(net.effectiveType)))return;
+ for(const i of [5,3,4,10]){
+  if(room!==4||trip||document.hidden||!highRes.has(11)||!highRes.has(7))return;
+  await upgrade(i)
+ }
 }
 async function startIsland(){
  const bundle=$('island-art');
  if(!bundle){
-  // An earlier cached HTML document can reference the new standalone script.
-  if(!location.search.includes('v=3')){location.replace('./?v=3');return}
+  if(!location.search.includes('v=4')){location.replace('./?v=4');return}
   throw new Error('Update needed')
  }
  const items=JSON.parse(bundle.textContent);
  bundle.remove();
+ const poster=$('island-preview');
  const mini=await Promise.all(items.map(async([w,h,src],i)=>{
-  // The first two costume sheets have hand-authored clip paths at their native size.
-  const im=await readPicture(src).catch(()=>readPicture(files[i]));
+  if(i===11&&poster.complete&&poster.naturalWidth)return poster;
+  let im;
+  try{im=await readPicture(src||poster.src,2500)}
+  catch(error){
+   if(i===11||i===7)throw error;
+   // A broken optional preview must not hold the map behind a network request.
+   im=await readPicture('data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=',900)
+  }
   if(i<=1&&im.naturalWidth!==w){
    const c=document.createElement('canvas');c.width=w;c.height=h;
    c.getContext('2d').drawImage(im,0,0,w,h);return c
   }
   return im
  }));
- for(const [i,im] of beforeStart)mini[i]=im;
- beforeStart.clear();
+ if(poster!==mini[11])poster.remove();
  await init(mini);
  document.body.classList.add('ready');
- upgradeHere();
- setTimeout(checkRoomStream,12000);
+ upgradeHere().then(()=>setTimeout(warmRooms,600));
  window.addEventListener('online',()=>{retryAfter.clear();upgradeHere()});
- window.addEventListener('pageshow',upgradeHere)
+ window.addEventListener('pageshow',upgradeHere);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)upgradeHere()})
 }
 startIsland().catch(err=>{
  console.warn('Island startup',err.name,err.message);
- window.islandRetry?.()
+ window.islandRetry?.(true)
 });
 
 
