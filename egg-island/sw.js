@@ -21,22 +21,39 @@ const HASH = {
   "images/15.webp": "f1168c98646b0be3b392a34f66b1309f4589f29d2399654804cb2670e825aa8c",
   "images/16.webp": "14eee9318c554b1a11ce8b6db7469be87f856e4923f5facf6aeded50df6b09cb",
   "images/17.webp": "ee1367e96c9f2ea4b7a1f7435708ae56ca905174d58e37ed15f1aa39ed2ca060",
-  "index.html": "004a129f4f367cee2f3f715449502f7a1fcae2dd90906f90e317ae9131e0c6a1",
-  "island.woff2": "8cec528a6d9790887c33e06af71234e9a31e405050be6ef01927826aea7a6d40"
+  "index.html": "5a5c89e465a24e1f5d572ba3859f07862770b6ff3ab73f0bb99e67a1f37e0180",
+  "island.woff2": "8cec528a6d9790887c33e06af71234e9a31e405050be6ef01927826aea7a6d40",
+  "images/01.avif": "65c6aa4bf9dade7818b0cf6fdedb61d1299968606c6b3f09d47ab37cc4cbc1ba",
+  "images/02.avif": "d463a55510e2ea8ffe861b237a9ca802431015aa4a63dfebbc2a10784e7749e6",
+  "images/03.avif": "5c4b34083d5199c69d808a24dadc5cd18c31ff7018b053e2a0b392ef05c1addd",
+  "images/04.avif": "64f7a7255b8e69983ca3c1c8a0e232ae73bba2dc0dc6b5c6ef16cc1f10ee4a5b",
+  "images/05.avif": "b9aff4816f9401cc13ff70f36edac9c1de82c6e44fb87eb686125ebdac0d4e7c",
+  "images/06.avif": "f891d11f0b8935a88cb90023f3d2e3f94048ff0010a441a38022974ff8f4d05d",
+  "images/07.avif": "7d000ce3fe10a7c43485d7010d96365fbd6b8c7bdbf62110f8f65be8b9dafc74",
+  "images/08.avif": "fbdfc774c93df3b36022a8c47e9ff496cad5d666dfdfbdc77e7986132e2cdf55",
+  "images/09.avif": "2f35d333483c06011e4dbe1376720697640a5fec832f0dbc8026b851841123f6",
+  "images/10.avif": "05d330e86181470175847232cd28e74a07e73daae3d0692f76d1f29b5bcabb28",
+  "images/11.avif": "12999f05486ba1d0eeff71c76a21c26775525b90c41630302db5c3283fb3132f",
+  "images/12.avif": "9826f18f1aeea38a53a186c4920651a7caa75a160c47dcb2bad3f2dfd67c619e",
+  "images/13.avif": "665e11fb3ba4ce7c07f9d0cf7c7932195833179e771ae42f87e633d29ab78acc",
+  "images/14.avif": "5d6b385125c849428336ebe9ab6c9972fcfe6f166b9dbf400b7eec0bca3d26b2",
+  "images/15.avif": "07759c0013f7a34e93d22d8fc9c58ee463543b014119d78def096316ff9e0974",
+  "images/16.avif": "bbac08aca98326ae7a833ba89694c0ee7b203576f428c5f2a2395e6550d8b3cb",
+  "images/17.avif": "fae7a26cf8311e4082926cd9ce68f6fa34855fda4111e5987a02cd9005a1b8f3"
 };
 const PREFIX = 'yiyi-egg:' + ROOT.pathname + ':';
-const NAME = PREFIX + '10-' + HASH['index.html'].slice(0,14);
+const NAME = PREFIX + '11-' + HASH['index.html'].slice(0,14);
 const urlOf = path => new URL(path,ROOT).href;
 const HOME = urlOf('index.html');
 const pending = new Map();
 function homeURL(u) {
   return u.origin === ROOT.origin && [ROOT.pathname, ROOT.pathname+'index.html'].includes(u.pathname) &&
-    [...u.searchParams].every(([k,v])=> /^(v|again|hd|rooms|sound|enter)$/.test(k)&&/^\d{1,16}$/.test(v)||
+    [...u.searchParams].every(([k,v])=> /^(v|again|hd|rooms|sound|enter|full)$/.test(k)&&/^\d{1,16}$/.test(v)||
        /^(from|isappinstalled|scene|subscene|utm_(?:source|medium|campaign|term|content))$/.test(k)&&v.length<=128);
 }
 function cleanHome(u){
   const url=new URL(u.pathname,ROOT);
-  for(const key of ['v','again','hd','rooms','sound','enter'])if(u.searchParams.has(key))url.searchParams.set(key,u.searchParams.get(key));
+  for(const key of ['v','again','hd','rooms','sound','enter','full'])if(u.searchParams.has(key))url.searchParams.set(key,u.searchParams.get(key));
   return url.href;
 }
 async function valid(path,res){
@@ -98,9 +115,9 @@ self.addEventListener('message',e=>{
   if(!e.source||!homeURL(new URL(e.source.url))||!Array.isArray(e.data?.loaded))return;
   const writes=e.data.loaded.filter(x=>typeof x==='string').map(saveUsed);
   if(Array.isArray(e.data.images))for(const {path,blob} of e.data.images){
-    if(!(blob instanceof Blob)||typeof path!=='string'||!/^images\/\d\d\.webp$/.test(path)||!Object.hasOwnProperty.call(HASH,path))continue;
+    if(!(blob instanceof Blob)||typeof path!=='string'||!/^images\/\d\d\.(?:webp|avif)$/.test(path)||!Object.hasOwnProperty.call(HASH,path))continue;
     writes.push((async()=>{
-      if(!await cached(path))await remember(path,new Response(blob,{headers:{'Content-Type':'image/webp'}}));
+      if(!await cached(path))await remember(path,new Response(blob,{headers:{'Content-Type':path.endsWith('.avif')?'image/avif':'image/webp'}}));
     })().catch(()=>{}))
   }
   e.waitUntil(Promise.all(writes));
@@ -113,7 +130,7 @@ self.addEventListener('fetch',e=>{
       const saved=await cached('index.html');
       if(!saved)return fetch(req);
       const v=u.searchParams.get('v');
-      if((!v||Number(v)<=10)&&!u.searchParams.has('again')&&req.cache!=='reload')return saved;
+      if(!u.searchParams.has('again')&&(v==='11'||(!v||Number(v)<=11)&&req.cache!=='reload'))return saved;
       // Explicit reloads and new version links can update immediately; recover
       // from a broken connection without replacing a good page by a prefix.
       try{
@@ -138,3 +155,4 @@ self.addEventListener('fetch',e=>{
   e.waitUntil(result.then(x=>x.write).catch(()=>{}));
   e.respondWith(result.then(x=>x.res));
 });
+
