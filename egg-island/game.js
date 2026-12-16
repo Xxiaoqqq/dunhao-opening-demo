@@ -168,11 +168,7 @@ function createMotion(stage, getHeight, onEvent = () => {}, getArea = () => null
     tourNext();
   }
   function pos(e) {
-    const r=stage.getBoundingClientRect();
-    const sx=r.width ? (stage.offsetWidth||W)/r.width : 1;
-    const sy=r.height ? (stage.offsetHeight||H)/r.height : 1;
-    return {x:(e.clientX-r.left)*sx-(stage.clientLeft||0),
-            y:(e.clientY-r.top)*sy-(stage.clientTop||0)};
+    return scenePoint(e)
   }
   function releasePointer(id) {
     try { stage.releasePointerCapture?.(id); } catch (_) {}
@@ -1519,7 +1515,7 @@ function drawIvory(g,im,W,H,t,gustAge=50,beat=0,spin=0,playing=false,trackIndex=
 }
 
 // Local to this browser profile and origin. No uploads, object URLs or network requests.
-async function openIslandStore() {
+async function openIslandStore(temporary=false) {
   const kinds = ['songs', 'shows'];
   const MiB = 1048576, chunk = 96 * 1024, maxHeader = 8 * MiB, maxArchive = 1024 * MiB;
   const reserved = new Set(['__proto__', 'constructor', 'prototype']);
@@ -1632,7 +1628,8 @@ async function openIslandStore() {
   function openDB() {
     return new Promise(resolve => {
       let req, stopped = false;
-      const failed = () => { stopped = true; resolve(null); };
+      const failed=()=>{clearTimeout(timer);stopped=true;resolve(null)};
+      const timer=setTimeout(failed,1850);
       try { req = globalThis.indexedDB.open('egg-island-library', 1); }
       catch { failed(); return; }
       req.onblocked = req.onerror = failed;
@@ -1641,6 +1638,7 @@ async function openIslandStore() {
         for (const kind of kinds) if (!db.objectStoreNames.contains(kind)) db.createObjectStore(kind, {keyPath:'id'});
       };
       req.onsuccess = () => {
+        clearTimeout(timer);
         const db = req.result;
         if (stopped) { db.close(); return; }
         db.onversionchange = () => db.close();
@@ -1648,7 +1646,7 @@ async function openIslandStore() {
       };
     });
   }
-  const db = await openDB();
+  const db = temporary ? null : await openDB();
   const memory = db ? null : {songs:new Map(), shows:new Map()};
   // All writes in a restore share one read/write transaction. A quota failure
   // or synchronous cloning exception rolls back every change in that import.
@@ -2490,7 +2488,7 @@ function photoRegion(entry,large=false){
   if(i===0||i===1)return photoRegion(albumArt[i],large)
  }
  if(!im)return;
- if(entry.pic)return [im,...(large&&entry.full||entry.src)];
+ if(entry.pic){const [x,y,w,h]=large&&entry.full||entry.src,sx=im.naturalWidth/entry.full[2],sy=im.naturalHeight/entry.full[3];return [im,x*sx,y*sy,w*sx,h*sy]}
  const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,n=Math.min(w,h);
  return [im,(w-n)/2,(h-n)/2,n,n]
 }
@@ -2504,7 +2502,7 @@ function recordRoom(){
  }
  for(let [i,[x,y,a]] of [[1269,639,-.01],[1340,650,.14]].entries()){
   g.save();g.translate(x,y);g.rotate(a);g.transform(1,.05,-.96,1,0,0);
-  const im=photosOnWall[i];if(im)g.drawImage(im,-24,-11,48,22);else g.drawImage(...photoRegion(snapshots[2-i]),-24,-11,48,22);g.restore()
+  const im=photosOnWall[i];if(im)g.drawImage(im,-24,-11,48,22);else {const p=photoRegion(snapshots[2-i]);if(p)g.drawImage(...p,-24,-11,48,22)}g.restore()
  }g.restore()
 }
 async function loadCovers(list){
@@ -2703,7 +2701,7 @@ const islandMemories = (() => {
   }
   async function refresh() {
     const seq = ++epoch;
-    const list = await db.all('shows');
+    const list = await deadline(db.all('shows'),4000);
     if (seq !== epoch) return shows;
     shows = list.sort((a,b)=>(b.date||'').localeCompare(a.date||'') || (b.created||0)-(a.created||0));
     const count = document.getElementById('wallCount');
@@ -3193,7 +3191,7 @@ function selectSong(id,playIt=true){
 function turn(dir){if(songs.length)selectSong(songs[(trackIndex+dir+songs.length)%songs.length].id)}
 function togglePlay(){if(player.paused||!loadedTrack)selectSong(chosenSong().id);else player.pause()}
 async function reloadSongs(){
- const list=await db.all('songs');
+ const list=await deadline(db.all('songs'),4000);
  await loadCovers(list);
  const last=chosenSong();
  localClips=list.filter(x=>x.clip===true&&x.audio);
@@ -3373,7 +3371,7 @@ function showMenu(){
 }
 function setupSharing(){
  let press=null;
- const point=e=>{const b=stage.getBoundingClientRect();return{x:e.clientX-b.left,y:e.clientY-b.top}};
+ const point=scenePoint;
  const clear=()=>{press=foodDrag=garmentDrag=null;hoverFood=overPeg=-1;stage.style.cursor=''};
  stage.addEventListener('pointerdown',e=>{
   if(plain||!(room===3||room===2)||!e.isPrimary||e.button>0||press)return;
@@ -3447,7 +3445,7 @@ function playTiny(){
  if(!shuffleBag.length){
   shuffleBag=voices.map((v,i)=>v.kind===1?i:-1).filter(i=>i>=0);
   for(let n=shuffleBag.length-1;n>0;n--){const q=Math.floor(Math.random()*(n+1));[shuffleBag[n],shuffleBag[q]]=[shuffleBag[q],shuffleBag[n]]}
-  if(shuffleBag.at(-1)===chirpLast)shuffleBag.unshift(shuffleBag.pop())
+  if(shuffleBag[shuffleBag.length-1]===chirpLast)shuffleBag.unshift(shuffleBag.pop())
  }
  chirpLast=shuffleBag.pop();chirpMoment=clock;playEcho(chirpLast,'tap')
 }
@@ -3720,7 +3718,7 @@ function wardrobe(next){
 function swapDress(i,dragged=false){
  if(swap||i<0||i>=4)return;
  show();swap={from:look,to:slots[i],time:clock-(dragged?.38:0),i};slots[i]=look;
- wardrobe(swap.to);gust=clock;friend.pet(clock);
+ wardrobe(swap.to);upgradeHere();gust=clock;friend.pet(clock);
  const s=mot.state;mot.place(s.x,s.ground,s.dir);
 }
 function hang(id,x,y,k,angle){
@@ -3837,15 +3835,15 @@ function travel(s){
    if(s.mode==='held'||s.mode==='tap'||s.mode==='drop'){trip=null;hint();return}
    if(s.mode==='land'||s.mode==='idle'){
       if(trip.points.length){nextPoint();return}
-      if(!closeTo(s,paths[trip.i].at(-1),38)){trip=null;hint();return}
+      if(!closeTo(s,paths[trip.i][paths[trip.i].length-1],38)){trip=null;hint();return}
       if(trip.arrival==null){trip.arrival=clock;friend.pet(clock)}
       if(clock-trip.arrival>.36){
-       let dest=trip.i;mapSpot=paths[dest].at(-1);inMap=dest;
+       let dest=trip.i;mapSpot=paths[dest][paths[dest].length-1];inMap=dest;
        enter(dest);stage.focus({preventScroll:true});return
       }
     }
  }else{
-   const i=paths.findIndex(p=>closeTo(s,p.at(-1),53));
+   const i=paths.findIndex(p=>closeTo(s,p[p.length-1],53));
    if(i<0)landing=-1;
    else if(i!==landing&&s.mode!=='held'&&s.mode!=='drop'&&clock>tapDelay){landing=i;goToSite(i)}
  }
@@ -3861,7 +3859,7 @@ function mapFx(){
  sites.forEach(([x,y,rx,ry],i)=>{
   let active=trip?trip.i===i:i===hoverSite;
   let a=active?1:.71+.18*Math.sin(clock*2+i);
-  const [u,v]=paths[i].at(-1);
+  const [u,v]=paths[i][paths[i].length-1];
   let px=u*k,py=v*H/941;
   let r=k*(13+4*Math.sin(clock*2+i));
   oval(px,py,r,r*.4,'#ffedaf',a,k*2);
@@ -3970,8 +3968,9 @@ function hint(){
  $('act').textContent=['记一场','安可','换一套',eaten>=-10?'再听':'开吃','摸摸蛋'][room]
 }
 function size(){
+ if(!stage.clientWidth||!stage.clientHeight)return;
  W=stage.clientWidth;H=stage.clientHeight;
- h=H*(poses[room][2]+(innerWidth<600?.045:0));
+ h=H*(poses[room][2]+((turnedPhone.matches?innerHeight:innerWidth)<600?.045:0));
  let d=Math.min(2.5,devicePixelRatio||1);
  scene.width=Math.round(W*d);scene.height=Math.round(H*d);
  g.setTransform(scene.width/W,0,0,scene.height/H,0,0);g.imageSmoothingQuality='high'
@@ -3980,14 +3979,14 @@ function enter(i){
  const prev=room;if(i!==4)hideArrival();cancelSharing();listenRoom(i);
  if(prev===3)endBite();
  if(bitInPlay>=0&&!(prev===4&&(bitMode==='arrival'||(bitMode==='welcome'&&i===1))))stopEcho();
- if(i!==4){mapSpot=paths[i].at(-1);inMap=i}
+ if(i!==4){mapSpot=paths[i][paths[i].length-1];inMap=i}
  room=i;trip=null;landing=inMap;tapDelay=clock+.55;
  document.body.dataset.room=stage.dataset.room=i;stage.dataset.pose='start';
  events=[];burst=solo=gust=-50;swap=null;overPeg=hoverSite=-1;
  for(let j=0;j<5;j++){art[backdrops[j]].hidden=i!==j;$('room'+j).setAttribute('aria-pressed',i===j)}
  size();const [x,y]=poses[i];
  mot.place(i===4?mapSpot[0]*W/1672:W*x,i===4?mapSpot[1]*H/941:H*y);
- friend.reset();friend.tick(mot.state,clock,W,H,h,look);show();
+ friend.reset();friend.tick(mot.state,clock,W,H,h,look);show();upgradeHere();
  if(prev!==i&&stage.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
   stage.animate([{opacity:.45,transform:'scale(.99)'},{opacity:1,transform:'scale(1)'}],{duration:270,easing:'ease-out'})
  }
@@ -4073,14 +4072,17 @@ function frame(now){
 }
 async function init(loaded){
  art=loaded;for(const id of backdrops){let a=art[id];a.alt='';a.draggable=false;a.hidden=true;stage.insertBefore(a,scene)}
- await document.fonts.load('500 18px IslandHand','依依蛋岛').catch(()=>{});
+ if(document.fonts?.load)document.fonts.load('500 18px IslandHand','依依蛋岛').then(()=>signSprites.clear()).catch(()=>{});
  db=await openIslandStore();audioSetup();supperSetup();soundSetup();
- await reloadSongs();await refreshShows();
+ try{await reloadSongs();await refreshShows()}catch(error){
+  console.warn('Using temporary library',error.name);
+  db=await openIslandStore(true);await reloadSongs();await refreshShows()
+ }
  size();wardrobe(3);
  stage.addEventListener('pointerdown',ev=>{
   if(ev.target.closest('#arrive')){ev.stopImmediatePropagation();return}
   if(!ev.isPrimary||ev.button>0)return;
-  const b=stage.getBoundingClientRect(),x=ev.clientX-b.left,y=ev.clientY-b.top;
+  const {x,y}=scenePoint(ev);
   const obj=hit(x/W,y/H);
   const body=Math.abs(mot.state.x-x)<h*.28&&y<mot.state.y&&y>mot.state.y-h*.96;
   if(!plain&&!body&&room===4&&signAt(x/W,y/H)>=0){
@@ -4105,7 +4107,7 @@ async function init(loaded){
  $('act').onclick=()=>{show();if(room===1)encore();else if(room===2)swapDress(slots.indexOf((look+1)%5));else if(room===0)newShow();else if(room===3)bite(dish,eaten>=-10);else friend.pet(clock)};
  $('bare').onclick=()=>show(plain);
  stage.addEventListener('pointermove',e=>{
-   const b=stage.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,s=mot.state;
+   const {x,y}=scenePoint(e),s=mot.state;
    overPeg=room===2?hangerAt(x/W,y/H):-1;hoverSite=room===4?siteAt(x/W,y/H):-1;
    stage.style.cursor=plain?'pointer':s.mode==='held'?'grabbing':friend.hit(x,y)?'pointer':Math.abs(x-s.x)<.3*h&&y>s.y-h&&y<s.y?'grab':hit(x/W,y/H)?'pointer':'crosshair'
  });
@@ -4116,11 +4118,110 @@ async function init(loaded){
   if(e.key.startsWith('Arrow')){trip=null;hint()}
   if(e.key===' '&&e.target===stage){e.preventDefault();if(!plain){mot.act();playTiny()}else show()}
  });
- addEventListener('resize',size);new ResizeObserver(size).observe(stage);
+ addEventListener('resize',size);if(window.ResizeObserver)new ResizeObserver(size).observe(stage);
  enter(4);$('loading').hidden=true;requestAnimationFrame(frame);setupArrival();
  if(!db.persistent)toast('这里暂时无法长期保存，离开前请在记忆墙备份')
 }
-Promise.all(files.map(src=>new Promise((ok,fail)=>{let im=new Image();im.onload=()=>ok(im);im.onerror=fail;im.src=src}))).then(init).catch(e=>{$('loading').textContent='暂时无法打开蛋岛，请用浏览器重新打开';console.error(e)})
+// Keep the touch coordinates in the same frame as the artwork, including while entering a room.
+const turnedPhone=matchMedia('(orientation:portrait) and (max-width: 720px)');
+function scenePoint(e) {
+ const r=stage.getBoundingClientRect(),turn=turnedPhone.matches;
+ const u=turn?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width;
+ const v=turn?(r.right-e.clientX)/r.width:(e.clientY-r.top)/r.height;
+ return {x:u*stage.clientWidth,y:v*stage.clientHeight}
+}
+function deadline(job,ms) {
+ let token;
+ const slow=new Promise((_,reject)=>{token=setTimeout(()=>reject(new Error('Timeout')),ms)});
+ return Promise.race([job,slow]).finally(()=>clearTimeout(token))
+}
+function readPicture(url,ms=12500) {
+ return new Promise((resolve,reject)=>{
+  const im=new Image();
+  const timeout=setTimeout(()=>{end();im.removeAttribute('src');reject(new Error('Image timeout'))},ms);
+  function end(){clearTimeout(timeout);im.onload=im.onerror=null}
+  im.onload=()=>{end();resolve(im)};
+  im.onerror=()=>{end();reject(new Error('Image unavailable'))};
+  im.src=url
+ })
+}
+function upgradePicture(i,pic){
+ const previous=art[i];
+ if(backdrops.includes(i)){
+  pic.alt='';pic.draggable=false;pic.hidden=previous.hidden;
+  previous.replaceWith(pic)
+ }
+ art[i]=pic;
+ if(i>=12){
+  if(i<14&&$('shelf').open){
+   const entry=catalog[i-12];
+   for(const button of $('records').querySelectorAll('.jacket')){
+    if(button.dataset.key===entry.id)paintJacket(button,entry)
+   }
+   if(printedEntry===entry)printPreview($('jacket'),entry,true);
+   updateDisc()
+  }
+  if(i>=14&&$('photoBook').open&&$('snapTitle').textContent===snapshots[i-14].title)showSnap(i-14)
+ }
+}
+const highRes=new Set(), inFlight=new Set(), retryAfter=new Map();
+async function upgrade(i){
+ if(highRes.has(i)||inFlight.has(i)||navigator.onLine===false||Date.now()<(retryAfter.get(i)||0))return;
+ inFlight.add(i);
+ try{
+  for(let attempt=0;attempt<2;attempt++){
+   try{
+    const im=await readPicture(files[i]+(attempt?'?retry=1':''));
+    upgradePicture(i,im);highRes.add(i);return
+   }catch(err){
+    if(!attempt)await new Promise(r=>setTimeout(r,600))
+   }
+  }
+  retryAfter.set(i,Date.now()+20000);
+ }finally{inFlight.delete(i)}
+}
+const detailGroups=[[3,12,13,14,15,16],[4,6],[5,9,1,0,2,8],[10],[11,7]];
+function sharpen(i){
+ const queue=detailGroups[i].filter(n=>!highRes.has(n)&&!inFlight.has(n));
+ async function next(){
+  while(queue.length&&room===i)await upgrade(queue.shift())
+ }
+ next();next()
+}
+function upgradeHere(){
+ if(!art||!document.body.classList.contains('ready'))return;
+ sharpen(room);
+ if(look!==3)upgrade([0,1,2,7,8][look])
+}
+async function startIsland(){
+ const bundle=$('island-art');
+ if(!bundle){
+  // An earlier cached HTML document can reference the new standalone script.
+  if(!location.search.includes('mobile=2')){location.replace('./?mobile=2');return}
+  throw new Error('Update needed')
+ }
+ const items=JSON.parse(bundle.textContent);
+ bundle.remove();
+ const mini=await Promise.all(items.map(async([w,h,src],i)=>{
+  // The first two costume sheets have hand-authored clip paths at their native size.
+  const im=await readPicture(src).catch(()=>readPicture(files[i]));
+  if(i<=1&&im.naturalWidth!==w){
+   const c=document.createElement('canvas');c.width=w;c.height=h;
+   c.getContext('2d').drawImage(im,0,0,w,h);return c
+  }
+  return im
+ }));
+ await init(mini);
+ document.body.classList.add('ready');
+ upgradeHere();
+ window.addEventListener('online',()=>{retryAfter.clear();upgradeHere()});
+ window.addEventListener('pageshow',upgradeHere)
+}
+startIsland().catch(err=>{
+ console.warn('Island startup',err.name,err.message);
+ window.islandRetry?.()
+});
+
 
 
 // A finger can release over the new dialog. Don't let its synthetic click hit a second control.
