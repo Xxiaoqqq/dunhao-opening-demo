@@ -21,17 +21,17 @@ const HASH = {
   "images/15.webp": "f1168c98646b0be3b392a34f66b1309f4589f29d2399654804cb2670e825aa8c",
   "images/16.webp": "14eee9318c554b1a11ce8b6db7469be87f856e4923f5facf6aeded50df6b09cb",
   "images/17.webp": "ee1367e96c9f2ea4b7a1f7435708ae56ca905174d58e37ed15f1aa39ed2ca060",
-  "index.html": "42e65b08c81ddd8744e2a51450d91e4ed6677ae2a15b0a3bf23dcec36d6fee30",
+  "index.html": "8fa28ca37f0340169c4a46ec98311d12e2dd7fc90705611cf85601f425448913",
   "island.woff2": "8cec528a6d9790887c33e06af71234e9a31e405050be6ef01927826aea7a6d40"
 };
 const PREFIX = 'yiyi-egg:' + ROOT.pathname + ':';
-const NAME = PREFIX + '6-' + HASH['index.html'].slice(0,14);
+const NAME = PREFIX + '7-' + HASH['index.html'].slice(0,14);
 const urlOf = path => new URL(path,ROOT).href;
 const HOME = urlOf('index.html');
 const pending = new Map();
 function homeURL(u) {
   return u.origin === ROOT.origin && [ROOT.pathname, ROOT.pathname+'index.html'].includes(u.pathname) &&
-    [...u.searchParams].every(([k,v])=> /^(v|again)$/.test(k)&&/^\d{1,16}$/.test(v));
+    [...u.searchParams].every(([k,v])=> /^(v|again|hd)$/.test(k)&&/^\d{1,16}$/.test(v));
 }
 async function valid(path,res){
   if(!res || res.status!==200||res.redirected||res.type==='opaque'||res.headers.has('content-range'))return false;
@@ -64,7 +64,17 @@ async function install(){
 self.addEventListener('install',e=>e.waitUntil(install().then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
   await self.clients.claim();
-  for(const key of await caches.keys())if(key.startsWith(PREFIX)&&key!==NAME)await caches.delete(key);
+  for(const key of await caches.keys()){
+    if(!key.startsWith(PREFIX)||key===NAME)continue;
+    const old=await caches.open(key);
+    // Reuse only the public assets verified against the new manifest.
+    for(const path of Object.keys(HASH)){
+      if(path==='index.html'||await cached(path))continue;
+      const response=await old.match(urlOf(path));
+      if(response)await remember(path,response).catch(()=>false);
+    }
+    await caches.delete(key);
+  }
 })()));
 async function cached(path){
   try{return await caches.match(urlOf(path),{cacheName:NAME})}catch{return undefined}
@@ -80,7 +90,14 @@ function saveUsed(path){
 }
 self.addEventListener('message',e=>{
   if(!e.source||!homeURL(new URL(e.source.url))||!Array.isArray(e.data?.loaded))return;
-  e.waitUntil(Promise.all(e.data.loaded.filter(x=>typeof x==='string').map(saveUsed)));
+  const writes=e.data.loaded.filter(x=>typeof x==='string').map(saveUsed);
+  if(Array.isArray(e.data.images))for(const {path,blob} of e.data.images){
+    if(!(blob instanceof Blob)||typeof path!=='string'||!/^images\/\d\d\.webp$/.test(path)||!Object.hasOwnProperty.call(HASH,path))continue;
+    writes.push((async()=>{
+      if(!await cached(path))await remember(path,new Response(blob,{headers:{'Content-Type':'image/webp'}}));
+    })().catch(()=>{}))
+  }
+  e.waitUntil(Promise.all(writes));
 });
 self.addEventListener('fetch',e=>{
   const req=e.request,u=new URL(req.url);
@@ -90,7 +107,7 @@ self.addEventListener('fetch',e=>{
       const saved=await cached('index.html');
       if(!saved)return fetch(req);
       const v=u.searchParams.get('v');
-      if((!v||Number(v)<=6)&&!u.searchParams.has('again')&&req.cache!=='reload')return saved;
+      if((!v||Number(v)<=7)&&!u.searchParams.has('again')&&req.cache!=='reload')return saved;
       // Explicit reloads and new version links can update immediately; recover
       // from a broken connection without replacing a good page by a prefix.
       try{

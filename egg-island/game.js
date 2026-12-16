@@ -3332,6 +3332,7 @@ function zoomAlbum(large){
  $('zoomJacket').setAttribute('aria-label',large?'缩小封面':'放大封面');
 }
 function library(entry=null){
+ gallery.covers();
  stopEcho();
  if(entry instanceof Event)entry=null;
  if(typeof entry==='string')entry=allPages().find(item=>item.id===entry);
@@ -3816,7 +3817,7 @@ function wardrobe(next){
 function swapDress(i,dragged=false){
  if(swap||i<0||i>=4)return;
  show();swap={from:look,to:slots[i],time:clock-(dragged?.38:0),i};slots[i]=look;
- wardrobe(swap.to);upgradeHere();gust=clock;friend.pet(clock);
+ wardrobe(swap.to);gust=clock;friend.pet(clock);
  const s=mot.state;mot.place(s.x,s.ground,s.dir);
 }
 function hang(id,x,y,k,angle){
@@ -3912,7 +3913,8 @@ let mapSpot=[...crossroads],inMap=-1,trip=null,landing=-1,hoverSite=-1,tapDelay=
 function siteAt(x,y){const label=signAt(x,y);if(label>=0)return label;return sites.findIndex(([a,b,w,k])=>((x*1672-a)/w)**2+((y*941-b)/k)**2<1.05)}
 function closeTo(s,pt,dist=40){return Math.hypot(s.x/W*1672-pt[0],s.ground/H*941-pt[1])<dist}
 function goToSite(i){
- if(i!==room){upgrade(backdrops[i]);if(i===2)upgrade(9);if(i===1)upgrade(6)}
+ if(trip?.i===i){gallery.resume();return}
+
  if(room!==4){if(room===i){if(i===0)togglePlay();if(i===1)encore();if(i===2)swapDress(0);if(i===3)showMenu();return}enter(4)}
  show();let s=mot.state,from=[s.x/W*1672,s.ground/H*941],route=paths[i],j=-1,k=0,min=Infinity;
  paths.forEach((a,z)=>a.forEach(([x,y],n)=>{const diff=Math.hypot(x-from[0],y-from[1]);if(diff<min){min=diff;j=z;k=n}}));
@@ -3921,7 +3923,7 @@ function goToSite(i){
  let points=paths[j].slice(common,k+1).reverse().concat(route.slice(common+1));
  if(min>185)points=route.slice(0);
  if(points.length>1&&closeTo(s,points[0],35))points.shift();
- trip={i,points,arrival:null};landing=-1;nextPoint();hint()
+ trip={i,points,arrival:null};prepareRoom(trip);landing=-1;nextPoint();hint()
 }
 function nextPoint(){
  const head=trip.points.shift();if(!head)return;
@@ -3936,7 +3938,7 @@ function travel(s){
       if(trip.points.length){nextPoint();return}
       if(!closeTo(s,paths[trip.i][paths[trip.i].length-1],38)){trip=null;hint();return}
       if(trip.arrival==null){trip.arrival=clock;friend.pet(clock)}
-      if(clock-trip.arrival>.36){
+      if(clock-trip.arrival>.36&&roomPictures[trip.i].every(id=>highRes.has(id))){
        let dest=trip.i;mapSpot=paths[dest][paths[dest].length-1];inMap=dest;
        enter(dest);stage.focus({preventScroll:true});return
       }
@@ -4059,6 +4061,7 @@ const ground=[
  islandFloor
 ];
 function hint(){
+ if(!trip)closePassage();
  $('hint').textContent=plain?'轻点画面，叫回依依和纯蛋蛋':[
  '点黑胶试听，点照片看现场','点依依举麦，点灯光落彩纸','点衣架，或把衣服拖给依依','点餐盘，或拖给依依和纯蛋蛋',trip?'正走去'+places[trip.i]+'…':chirpActive?'点依依听一声，点字去逛岛':'点一句话，跟着依依和纯蛋蛋出发'][room];
  $('back').hidden=room===4;$('room4').hidden=room!==4;
@@ -4075,6 +4078,7 @@ function size(){
  g.setTransform(scene.width/W,0,0,scene.height/H,0,0);g.imageSmoothingQuality='high'
 }
 function enter(i){
+ if(i!==4&&!roomPictures[i].every(n=>highRes.has(n))){goToSite(i);return}
  const prev=room;if(i!==4)hideArrival();cancelSharing();listenRoom(i);
  if(prev===3)endBite();
  if(bitInPlay>=0&&!(prev===4&&(bitMode==='arrival'||(bitMode==='welcome'&&i===1))))stopEcho();
@@ -4082,10 +4086,10 @@ function enter(i){
  room=i;trip=null;landing=inMap;tapDelay=clock+.55;
  document.body.dataset.room=stage.dataset.room=i;stage.dataset.pose='start';
  events=[];burst=solo=gust=-50;swap=null;overPeg=hoverSite=-1;
- for(let j=0;j<5;j++){art[backdrops[j]].hidden=i!==j;$('room'+j).setAttribute('aria-pressed',i===j)}
+ for(let j=0;j<5;j++){if(art[backdrops[j]])art[backdrops[j]].hidden=i!==j;$('room'+j).setAttribute('aria-pressed',i===j)}
  size();const [x,y]=poses[i];
  mot.place(i===4?mapSpot[0]*W/1672:W*x,i===4?mapSpot[1]*H/941:H*y);
- friend.reset();friend.tick(mot.state,clock,W,H,h,look);show();upgradeHere();
+ friend.reset();friend.tick(mot.state,clock,W,H,h,look);show();
  if(prev!==i&&stage.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
   stage.animate([{opacity:.45,transform:'scale(.99)'},{opacity:1,transform:'scale(1)'}],{duration:270,easing:'ease-out'})
  }
@@ -4170,7 +4174,7 @@ function frame(now){
  tinFrame();requestAnimationFrame(frame)
 }
 async function init(loaded){
- art=loaded;for(const id of backdrops){let a=art[id];a.alt='';a.draggable=false;a.hidden=true;stage.insertBefore(a,scene)}
+ art=loaded;for(const id of backdrops)mountArt(id)
  if(document.fonts?.load)document.fonts.load('500 18px IslandHand','依依蛋岛').then(()=>signSprites.clear()).catch(()=>{});
  db=await openIslandStore();audioSetup();supperSetup();soundSetup();
  try{await reloadSongs();refreshShows().catch(()=>console.warn('Memory wall unavailable'))}catch(error){
@@ -4179,7 +4183,7 @@ async function init(loaded){
  }
  size();wardrobe(3);
  stage.addEventListener('pointerdown',ev=>{
-  if(ev.target.closest('#arrive,#island-health')){ev.stopImmediatePropagation();return}
+  if(!document.body.classList.contains('ready')||ev.target.closest('#arrive,#island-health,#room-load')){ev.stopImmediatePropagation();return}
   if(!ev.isPrimary||ev.button>0)return;
   const {x,y}=scenePoint(ev);
   const obj=hit(x/W,y/H);
@@ -4212,13 +4216,23 @@ async function init(loaded){
  });
  stage.onpointerleave=()=>overPeg=hoverFood=hoverSite=-1;
  window.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.altKey)return;
-  if(e.key==='Escape'&&room!==4)enter(4);
+  if(e.key==='Escape'){if(room!==4)enter(4);else stopTrip()}
   if(e.code==='KeyE'){show();friend.pet(clock)}
   if(e.key.startsWith('Arrow')){trip=null;hint()}
   if(e.key===' '&&e.target===stage){e.preventDefault();if(!plain){mot.act();playTiny()}else show()}
  });
  addEventListener('resize',size);if(window.ResizeObserver)new ResizeObserver(size).observe(stage);
- enter(4);window.islandTick?.(100);$('loading').hidden=true;requestAnimationFrame(frame);setupArrival();
+ enter(4);
+ const curtain=$('loading');
+ curtain.classList.add('done');
+ window.islandTick(100);
+ // Let the full bar paint. Draw the actor and labels before exposing the first frame.
+ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+ size();frame(performance.now());
+ $('island-preview').remove();
+ curtain.hidden=true;
+ document.body.classList.add('ready');
+ setupArrival();
  if(!db.persistent)toast('这里暂时无法长期保存，离开前请在记忆墙备份')
 }
 // Keep the touch coordinates in the same frame as the artwork, including while entering a room.
@@ -4234,103 +4248,14 @@ function deadline(job,ms) {
  const slow=new Promise((_,reject)=>{token=setTimeout(()=>reject(new Error('Timeout')),ms)});
  return Promise.race([job,slow]).finally(()=>clearTimeout(token))
 }
-function readPicture(url,ms=12500,job,priority) {
- return new Promise((resolve,reject)=>{
-  const im=new Image();
-  const timeout=setTimeout(()=>{end();im.removeAttribute('src');reject(new Error('Image timeout'))},ms);
-  function end(){clearTimeout(timeout);im.onload=im.onerror=null}
-  im.onload=()=>{end();resolve(im)};
-  im.onerror=()=>{end();reject(new Error('Image unavailable'))};
-  if(priority)im.fetchPriority=priority;
-  if(job)job.cancel=()=>{end();im.removeAttribute("src");reject(new Error("Retry"))};
-  im.src=url
- })
-}
-function upgradePicture(i,pic){
- const previous=art[i];
- if(backdrops.includes(i)){
-  pic.alt='';pic.draggable=false;pic.hidden=previous.hidden;
-  previous.replaceWith(pic)
- }
- art[i]=pic;
- if(i>=12){
-  if(i<14&&$('shelf').open){
-   const entry=catalog[i-12];
-   for(const button of $('records').querySelectorAll('.jacket')){
-    if(button.dataset.key===entry.id)paintJacket(button,entry)
-   }
-   if(printedEntry===entry)printPreview($('jacket'),entry,true);
-   updateDisc()
-  }
-  if(i>=14&&$('photoBook').open&&$('snapTitle').textContent===snapshots[i-14].title)showSnap(i-14)
- }
-}
-const highRes=new Set(), inFlight=new Map(), retryAfter=new Map();
-const detailGroups=[[3,12,13,14,15,16],[4,6],[5,9,1,0,2,8],[10],[11,7]];
-const costumes=[0,1,2,7,8];
-const imageAttempts=new Map();
-function upgrade(i,manual=false){
- if(highRes.has(i))return Promise.resolve();
- const prior=inFlight.get(i);
- if(prior){
-  if(!manual||Date.now()-prior.start<2800)return prior.work;
-  prior.cancel?.()
- }
- if(!manual&&Date.now()<(retryAfter.get(i)||0))return Promise.resolve();
- const job={start:Date.now(),cancel:null,early:!hydrated};inFlight.set(i,job);
- job.work=(async()=>{
-  for(let attempt=0;attempt<2;attempt++){
-   try{
-    const urgent=sceneAssets().includes(i);
-    const ext=attempt||manual||imageAttempts.has(i)?'?retry='+Date.now():'';
-    const im=await readPicture(files[i]+ext,attempt?36000:15000,job,urgent?'high':'low');
-    if(inFlight.get(i)!==job)return;
-    upgradePicture(i,im);highRes.add(i);retryAfter.delete(i);imageAttempts.delete(i);
-    queueSave(i,job.early);connectionStatus();return
-   }catch{
-    if(inFlight.get(i)!==job)return;
-    if(!attempt){
-     if(navigator.onLine===false)break;
-     await new Promise(r=>setTimeout(r,800));
-     if(inFlight.get(i)!==job)return
-    }
-   }
-  }
-  const failures=(imageAttempts.get(i)||0)+1;
-  imageAttempts.set(i,failures);
-  const next=Date.now()+Math.min(60000,6500*Math.pow(2,failures-1));retryAfter.set(i,next);
-  if(failures<=3)setTimeout(()=>{
-   if(retryAfter.get(i)===next&&!document.hidden&&navigator.onLine!==false&&sceneAssets().includes(i))upgrade(i)
-  },next-Date.now()+50);
- } )().finally(()=>{if(inFlight.get(i)===job)inFlight.delete(i)});
- return job.work
-}
-function sharpen(i){
- const queue=detailGroups[i].filter(n=>!highRes.has(n));
- async function next(){while(queue.length&&room===i)await upgrade(queue.shift())}
- return Promise.all([next(),next()])
-}
-function upgradeHere(){
- if(!art||!document.body.classList.contains('ready'))return;
- const current=sharpen(room);
- upgrade(costumes[look]);connectionStatus();
- return current
-}
-
 const islandClipSizes={"audio/01.mp3":91576,"audio/02.mp3":95652,"audio/03.mp3":53333,"audio/04.mp3":84158,"audio/05.mp3":235146,"audio/06.mp3":15195,"audio/07.mp3":21987,"audio/08.mp3":30346,"audio/09.mp3":23554,"audio/10.mp3":22509,"audio/11.mp3":34003,"audio/12.mp3":17807,"audio/13.mp3":44452,"audio/14.mp3":54378,"audio/15.mp3":50721,"audio/16.mp3":117595,"audio/17.mp3":38182,"audio/18.mp3":117907,"audio/19.mp3":45497,"audio/20.mp3":31391,"audio/21.mp3":22509,"audio/22.mp3":73186,"audio/23.mp3":104114,"audio/24.mp3":71514,"audio/25.mp3":93247};
 // Ordinary network access is sufficient. Storage, workers and navigator.onLine are optional.
 const rescue=$('island-health');
-let hydrated=false, sinceChange=Date.now(), lastVoice=Date.now(), received=-1, lastRoom=-1, lastLook=-1;
+let lastVoice=Date.now(), received=-1;
 let checkLater=0, voiceBusy=false, recoveryAt=0;
-const toSave=new Set(), voiceFetches=new Set();
+const voiceFetches=new Set();
 function cachedAudioPath(v){return v.src||originals[v.food]}
 function availableCount(){return voices.reduce((n,v)=>n+Number(islandVoiceBank.has(cachedAudioPath(v))),0)}
-function sceneAssets(){
- const ids=[backdrops[room]];
- if(!plain)ids.push(costumes[look]);
- if(room===2&&!plain)ids.push(9);
- return [...new Set(ids)]
-}
 function scheduleStatus(ms){
  clearTimeout(checkLater);
  if(ms)checkLater=setTimeout(connectionStatus,ms)
@@ -4339,23 +4264,16 @@ function connectionStatus(){
  if(!rescue||!document.body.classList.contains('ready'))return;
  const now=Date.now(),n=availableCount();
  if(received!==n){received=n;lastVoice=now}
- if(lastRoom!==room||lastLook!==look){lastRoom=room;lastLook=look;sinceChange=now}
- const ids=sceneAssets(),got=ids.filter(i=>highRes.has(i)).length;
- const absent=got<ids.length,quiet=n<voices.length;
- const needsWork=absent||quiet;
- const labels=[];
- if(absent)labels.push('高清 '+got+'/'+ids.length);
- if(quiet)labels.push('原声 '+n+'/'+voices.length);
+ const needsWork=n<voices.length;
  const lost=navigator.onLine===false;
- const canRetry=lost||now-sinceChange>5500||quiet&&now-lastVoice>4800;
- if(canRetry&&needsWork)labels.push(lost?'等联网':'轻点重试');
- const label=labels.join(' · ');
+ const canRetry=lost||now-lastVoice>4800;
+ const label=needsWork?'原声 '+n+'/'+voices.length+(canRetry?(lost?' · 等联网':' · 轻点重试'):''):'';
  if(rescue.textContent!==label)rescue.textContent=label;
- rescue.hidden=plain||!needsWork||(!lost&&now-sinceChange<1650);
+ rescue.hidden=plain||!needsWork||!canRetry;
  rescue.setAttribute('aria-label',label+'。点击重试加载');
  rescue.classList.toggle('actionable',canRetry);
  scheduleStatus(needsWork?650:0);
- if(quiet&&now-lastVoice>=4600&&!lost&&!voiceBusy&&now>=recoveryAt)restoreClips();
+ if(needsWork&&now-lastVoice>=4600&&!lost&&!voiceBusy&&now>=recoveryAt)restoreClips();
 }
 async function restoreClips(){
  if(voiceBusy||availableCount()===voices.length)return;
@@ -4383,16 +4301,8 @@ async function restoreClips(){
 }
 function retryCurrent(manual=false){
  if(!document.body.classList.contains('ready'))return;
- retryAfter.clear();recoveryAt=0;sinceChange=Date.now()-1650;
- for(const i of sceneAssets())if(!highRes.has(i))upgrade(i,manual);
- upgradeHere();restoreClips();connectionStatus();
- if(manual)toast(navigator.onLine===false?'等连上网络，会自动补齐':'正在补齐画面和原声')
-}
-function queueSave(i,startedWithoutWorker){
- if(!hydrated)toSave.add(files[i]);
- else if(startedWithoutWorker){
-  try{navigator.serviceWorker.controller?.postMessage({loaded:[files[i]]})}catch{}
- }
+ recoveryAt=0;restoreClips();connectionStatus();
+ if(manual)toast(navigator.onLine===false?'等连上网络，会自动补齐':'正在补齐原声')
 }
 function registerIsland(){
  if(!window.isSecureContext||!/^https?:$/.test(location.protocol)||!('serviceWorker'in navigator))return;
@@ -4403,9 +4313,7 @@ function registerIsland(){
    await support.ready;
    const update=()=>{
      if(!support.controller||new URL(support.controller.scriptURL).pathname!==new URL('./sw.js',location.href).pathname)return;
-     hydrated=true;
-     const paths=[...new Set(['island.woff2',...toSave,...Array.from(highRes,i=>files[i])])];
-     support.controller.postMessage({loaded:paths});toSave.clear();
+     window.islandGallery.cache(support.controller)
    };
    support.addEventListener('controllerchange',update);update();
  })().catch(()=>{})
@@ -4417,58 +4325,83 @@ function guardStart(){
  rescue.addEventListener('click',e=>{e.stopPropagation();retryCurrent(true)});
  window.addEventListener('online',()=>retryCurrent());
  window.addEventListener('offline',connectionStatus);
- window.addEventListener('pageshow',()=>{upgradeHere();connectionStatus()});
- document.addEventListener('visibilitychange',()=>{if(!document.hidden){upgradeHere();connectionStatus()}});
+ window.addEventListener('pageshow',()=>{connectionStatus()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){connectionStatus()}});
  connectionStatus()
 }
 
-// Room art is optional. Load one room ahead at a time, only after the
-// map & singer are crisp. Visits and music always have priority.
-async function warmRooms(){
- const net=navigator.connection;
- if(net&&(net.saveData||/2g/.test(net.effectiveType)))return;
- for(const i of [5,3,4,10]){
-  if(room!==4||trip||document.hidden||!highRes.has(11)||!highRes.has(7))return;
-  await upgrade(i)
+const gallery=window.islandGallery,highRes=gallery.decoded;
+// Each set includes its background and every local foreground used by its activities.
+const roomPictures=[[3,12,13,14,15,16],[4,6],[5,9,0,1,2,8],[10]];
+const passage=$('room-load'),again=$('room-retry');
+let journey=null;
+function mountArt(i){
+ const im=art[i];
+ if(!im)return;
+ if(backdrops.includes(i)&&!im.isConnected){
+  im.alt='';im.draggable=false;im.hidden=true;
+  stage.insertBefore(im,scene)
+ }
+ if((i===12||i===13)&&$('shelf').open){
+  renderLibrary();
+  if(printedEntry)printPreview($('jacket'),printedEntry,true)
  }
 }
+function closePassage(){
+ if(!journey)return;
+ clearTimeout(journey.timer);journey=null;
+ passage.hidden=true;
+ stage.removeAttribute('data-passage');
+ gallery.choose([],null)
+}
+function prepareRoom(target){
+ closePassage();
+ const needed=roomPictures[target.i];
+ if(needed.every(i=>highRes.has(i)))return;
+ journey=target;
+ const visible=()=>{
+  if(trip!==target||journey!==target)return;
+  passage.hidden=false;stage.setAttribute('data-passage','')
+ };
+ target.timer=setTimeout(visible,380);
+ gallery.choose(needed,state=>{
+  if(trip!==target||journey!==target)return;
+  if(state.percent===100){closePassage();return}
+  const blocked=state.failed||state.stalled;
+  const roomName=places[target.i];
+  const status=blocked?(navigator.onLine===false?'等网络恢复':state.failed?'加载中断':'网络有点慢'):state.percent+'%';
+  $('room-progress').textContent=roomName+'  ·  '+status;
+  passage.style.setProperty('--progress',state.percent+'%');
+  again.hidden=!blocked;
+  if(blocked)visible()
+ })
+}
+function stopTrip(){
+ if(!trip)return;
+ const dest=trip.i,s=mot.state;
+ landing=dest;trip=null;
+ mot.place(s.x,s.ground,s.dir);hint()
+}
 async function startIsland(){
- const bundle=$('island-art');
- if(!bundle){
-  if(!location.search.includes('v=6')){location.replace('./?v=6');return}
-  throw new Error('Update needed')
- }
- window.islandTick?.(96); const items=JSON.parse(bundle.textContent);
- bundle.remove();
- const poster=$('island-preview');
- const mini=await Promise.all(items.map(async([w,h,src],i)=>{
-  if(i===11&&poster.complete&&poster.naturalWidth)return poster;
-  let im;
-  try{im=await readPicture(src||poster.src,2500)}
-  catch(error){
-   if(i===11||i===7){try{return await readPicture(files[i],8000)}catch{throw error}}
-   // A broken optional preview must not hold the map behind a network request.
-   im=await readPicture('data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=',900)
-  }
-  if(i<=1&&im.naturalWidth!==w){
-   const c=document.createElement('canvas');c.width=w;c.height=h;
-   c.getContext('2d').drawImage(im,0,0,w,h);return c
-  }
-  return im
- }));
- if(poster!==mini[11])poster.remove();
- window.islandTick?.(98);await init(mini);
- document.body.classList.add('ready');
- guardStart();
- upgradeHere().then(()=>setTimeout(warmRooms,600));
-
+ gallery.code(8);
+ if(files.length!==gallery.manifest.length||!files.every((path,i)=>path===gallery.manifest[i][0]))throw Error('Image list mismatch');
+ const initial=await gallery.loaded;
+ window.islandSplash(true);
+ if(!highRes.has(11)||!highRes.has(7))throw Error('Incomplete map');
+ window.islandTick(99);
+ // Keep the poster until the first full-size map and character frame are both ready.
+ const lettering=document.fonts?.load?.('500 18px IslandHand','依依蛋岛');
+ if(lettering)await deadline(lettering,900).catch(()=>{});
+ gallery.onImage=mountArt;
+ again.onclick=e=>{e.stopPropagation();gallery.resume()};
+ $('room-stop').onclick=e=>{e.stopPropagation();stopTrip()};
+ await init(initial);
+ guardStart()
 }
 startIsland().catch(err=>{
  console.warn('Island startup',err.name,err.message);
  window.islandRetry?.(true)
 });
-
-
 
 // A finger can release over the new dialog. Don't let its synthetic click hit a second control.
 {
